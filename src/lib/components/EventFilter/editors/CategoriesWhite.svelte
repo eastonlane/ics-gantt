@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Button } from '$lib/components/ui/button';
   import * as Select from '$lib/components/ui/select';
   import i18n from '$lib/i18n';
   import type {
@@ -9,12 +10,11 @@
     categoriesWhiteFilter,
     newEventFilterScopeSingle,
   } from '$lib/utils/ics-event-filter';
-  import { Button } from '../ui/button';
   import type { Props } from './props';
 
   const filterType: EventFilterType = 'whitelist';
   let {
-    onadd,
+    onsubmit,
     onremove,
     categories,
     isEdit,
@@ -33,7 +33,9 @@
 
 <Select.Root type="multiple" bind:value={seletedCategories}>
   <Select.Trigger>
-    <Select.Value placeholder={$i18n.t('filters.categoryPlaceholder')} />
+    <Select.Value placeholder={$i18n.t('filters.categoryPlaceholder')}
+      >{$i18n.t('filters.editor.tips.whitelist')}</Select.Value
+    >
   </Select.Trigger>
   <Select.Content>
     <Select.Group>
@@ -49,7 +51,7 @@
   disabled={!isAddable}
   onclick={() => {
     if (isAddable) {
-      onadd(categoriesWhiteFilter(seletedCategories, calendarId));
+      onsubmit(categoriesWhiteFilter(seletedCategories, calendarId));
     }
   }}>{$i18n.t(isEdit ? 'filters.editFilter' : 'filters.addFilter')}</Button
 >

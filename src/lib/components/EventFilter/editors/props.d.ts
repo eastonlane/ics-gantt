@@ -5,7 +5,7 @@ import type {
 } from '$lib/utils/ics-event-filter';
 
 export interface Props {
-  onadd: (filter: EventFilter) => void;
+  onsubmit: (filter: EventFilter) => void;
   onremove: (f: EventFilterIndentity) => void;
   isEdit?: bool;
   locale?: SupportedLocale = "en";
