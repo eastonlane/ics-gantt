@@ -145,13 +145,15 @@
                     onclick={() => {
                       copyToClipBoard(restProps.url);
                     }}
-                    >{$i18n.t('calendar.copyUrl')}</ContextMenu.ContextMenuItem
                   >
+                    {$i18n.t('calendar.copyUrl')}
+                  </ContextMenu.ContextMenuItem>
                 {/if}
                 <ContextMenu.ContextMenuItem
                   onclick={() => removeCalendar(name)}
-                  >{$i18n.t('calendar.remove')}</ContextMenu.ContextMenuItem
                 >
+                  {$i18n.t('calendar.remove')}
+                </ContextMenu.ContextMenuItem>
               </ContextMenu.Content>
             </ContextMenu.Root>
           </Sidebar.MenuSub>
@@ -169,8 +171,9 @@
       <Tabs.List>
         <Tabs.Trigger value="url">{$i18n.t('calendar.urlTab')}</Tabs.Trigger>
         {#if getCurrentEnv() === 'tauri'}
-          <Tabs.Trigger value="file">{$i18n.t('calendar.fileTab')}</Tabs.Trigger
-          >
+          <Tabs.Trigger value="file">
+            {$i18n.t('calendar.fileTab')}
+          </Tabs.Trigger>
         {/if}
       </Tabs.List>
       <Tabs.Content value="file">
@@ -182,25 +185,25 @@
         >
           <Field.Set>
             <Field.Field>
-              <Field.Label for="name"
-                >{$i18n.t('calendar.nameLabel')}</Field.Label
-              >
+              <Field.Label for="name">
+                {$i18n.t('calendar.nameLabel')}
+              </Field.Label>
               <Input required name="name" type="text" />
             </Field.Field>
 
             <Field.Field>
-              <Field.Label for="files"
-                >{$i18n.t('calendar.fileLabel')}</Field.Label
-              >
+              <Field.Label for="files">
+                {$i18n.t('calendar.fileLabel')}
+              </Field.Label>
               <Input name="files" required type="file" accept=".ics" />
             </Field.Field>
           </Field.Set>
           <Dialog.Footer>
             <Button type="submit">{$i18n.t('common.add')}</Button>
             <Button type="reset">{$i18n.t('common.reset')}</Button>
-            <Dialog.Close class={buttonVariants()} type="button"
-              >{$i18n.t('common.cancel')}</Dialog.Close
-            >
+            <Dialog.Close class={buttonVariants()} type="button">
+              {$i18n.t('common.cancel')}
+            </Dialog.Close>
           </Dialog.Footer>
         </form>
       </Tabs.Content>
@@ -213,23 +216,24 @@
         >
           <Field.Set>
             <Field.Field>
-              <Field.Label for="name"
-                >{$i18n.t('calendar.nameLabel')}</Field.Label
-              >
+              <Field.Label for="name">
+                {$i18n.t('calendar.nameLabel')}
+              </Field.Label>
               <Input required name="name" type="text" />
             </Field.Field>
             <Field.Field>
-              <Field.Label for="url">{$i18n.t('calendar.urlLabel')}</Field.Label
-              >
+              <Field.Label for="url">
+                {$i18n.t('calendar.urlLabel')}
+              </Field.Label>
               <Input required name="url" type="url" />
             </Field.Field>
           </Field.Set>
           <Dialog.Footer>
             <Button type="submit">{$i18n.t('common.add')}</Button>
             <Button type="reset">{$i18n.t('common.reset')}</Button>
-            <Dialog.Close class={buttonVariants()} type="button"
-              >{$i18n.t('common.cancel')}</Dialog.Close
-            >
+            <Dialog.Close class={buttonVariants()} type="button">
+              {$i18n.t('common.cancel')}
+            </Dialog.Close>
           </Dialog.Footer>
         </form>
       </Tabs.Content>

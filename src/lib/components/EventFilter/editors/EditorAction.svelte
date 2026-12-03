@@ -40,8 +40,8 @@
   </Tooltip.Root>
 
   {#if isEdit}
-    <Button variant="destructive" onclick={onremove}
-      >{$i18n.t('filters.removeFilter')}</Button
-    >
+    <Button variant="destructive" onclick={onremove}>
+      {$i18n.t('filters.removeFilter')}
+    </Button>
   {/if}
 </div>
