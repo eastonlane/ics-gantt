@@ -1,6 +1,6 @@
 import type {
   CalendarIdType,
-  DateRange,
+  DateNumberRange,
   EventFilter,
   EventFilterIndentity,
 } from '$lib/types/ics-event-filter';
@@ -19,18 +19,18 @@ export function getFilterIdentify(filter: EventFilter): string {
 }
 
 export function isFilterApplicable({
-  filter: f,
+  filter,
   calendarId,
 }: {
   filter: EventFilter;
   calendarId?: CalendarIdType;
 }): boolean {
-  switch (f.scope.kind) {
+  switch (filter.scope.kind) {
     case 'all':
       return true;
     case 'single':
       if (!calendarId) return false;
-      return f.scope.calendarId === calendarId;
+      return filter.scope.calendarId === calendarId;
   }
 }
 
@@ -55,11 +55,11 @@ export function isSameFilter(
 /**
  * Note that the left as right are inclusive range index.
  */
-export function hasOverlap(a: DateRange, b: DateRange): boolean {
+export function hasOverlap(a: DateNumberRange, b: DateNumberRange): boolean {
   return a.start <= b.end && b.start <= a.end;
 }
 
-export function eventRange(ev: IcsEvent): DateRange {
+export function eventRange(ev: IcsEvent): DateNumberRange {
   const start = ev.start.date.getTime();
   const isAllDay = ev.start.type === 'DATE'; // undefined → false → timed
 
@@ -78,7 +78,7 @@ export function eventRange(ev: IcsEvent): DateRange {
   };
 }
 
-export function recentRange(base: number, length: number): DateRange {
+export function recentRange(base: number, length: number): DateNumberRange {
   return {
     start: startOfDay(base - length).getTime(),
     end: endOfDay(base + length).getTime(),

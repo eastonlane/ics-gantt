@@ -54,7 +54,7 @@ export type EventFilterMetadata =
       value: string[];
     };
 
-export interface DateRange {
+export interface DateNumberRange {
   start: number; //Inclusive
   end: number; //Inclusive
 }
