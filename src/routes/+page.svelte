@@ -109,8 +109,9 @@
             <Button
               disabled={!filtersInScope?.length}
               onclick={() => (filters = [])}
-              >{$i18n.t('filters.resetFilters')}</Button
             >
+              {$i18n.t('filters.resetFilters')}
+            </Button>
           </Card.Action>
         </Card.Header>
         <Card.Content class="max-h-full overflow-y-auto">

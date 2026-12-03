@@ -36,7 +36,7 @@
 
 {#snippet row(label: string, value: string | undefined)}
   <div class="wx-row">
-    <span class="wx-label">{label}:</span>
+    <span class="font-normal">{label}:</span>
     <p
       class="font-semifold max-w-[90vl] break-words whitespace-normal sm:max-w-sm md:max-w-md lg:max-w-lg"
     >
@@ -85,9 +85,5 @@
     font-family: var(--wx-font-family);
     font-size: 13px;
     color: var(--wx-color-primary-font);
-  }
-
-  .wx-label {
-    font-weight: normal;
   }
 </style>

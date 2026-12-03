@@ -85,9 +85,9 @@
 
 <div class="gantt-wrapper">
   <div class="chart-control">
-    <Button onclick={() => scrollToDate(new Date())}
-      >{$i18n.t('chart.today')}</Button
-    >
+    <Button onclick={() => scrollToDate(new Date())}>
+      {$i18n.t('chart.today')}
+    </Button>
   </div>
   <div class="min-h-0">
     {#if isDark}
@@ -107,17 +107,14 @@
     display: flex;
     flex-direction: column;
     flex: 1;
+    gap: 3vh;
     min-height: 0;
     height: 100%;
     overflow: hidden;
-    row-gap: 3vh;
   }
 
   .chart-control {
     display: flex;
-    flex-direction: rows;
-    justify-content: left;
-    align-items: left;
     gap: 10px;
   }
 </style>

@@ -6,14 +6,8 @@ const en = {
 
   common: {
     add: 'Add',
-    edit: 'Edit',
     reset: 'Reset',
     cancel: 'Cancel',
-    remove: 'Remove',
-    filter: 'Filter',
-    name: 'Name',
-    url: 'URL',
-    category: 'Category',
     days: 'day(s)',
     selectDate: 'Select a date',
   },
