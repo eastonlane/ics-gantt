@@ -14,7 +14,7 @@ const en = {
     name: 'Name',
     url: 'URL',
     category: 'Category',
-    days: 'days',
+    days: 'day(s)',
     selectDate: 'Select a date',
   },
 
@@ -25,18 +25,62 @@ const en = {
     blacklist: 'Categories Blacklist',
     whitelist: 'Categories Whitelist',
     placeholder: 'Filter',
-    addFilter: 'Add filter',
-    editFilter: 'Edit filter',
+    applyFilter: 'Apply This Filter',
     removeFilter: 'Remove filter',
     resetFilters: 'Reset All Filters',
-    rangeRequired: 'Please set the range.',
-    invalidRange: 'Start date must not be after the end date.',
-    invalidRangeError: 'Invalid date range.',
-    categoryPlaceholder: 'Category',
     editor: {
-      tips: {
-        whitelist: 'Select categories to include',
-        blacklist: 'Select categories to exclude',
+      range: {
+        description:
+          'Filters events in one of these three modes: after a date, before a date, or a range between two dates.',
+        startDate: {
+          label: 'Select Start Date',
+          description: 'Unset it to filter from the beginning',
+        },
+        endDate: {
+          label: 'Select End Date',
+          description: 'Unset it to filter to the end',
+        },
+        cause: {
+          rangeBoundaryUnset: 'Please set the range.',
+          invalidRange: 'Either start or end date is required.',
+          invalidRangeError: 'Invalid date range.',
+        },
+      },
+      recent: {
+        description:
+          'Shows events overlapping the last N days, not only those starting inside it.',
+        dayCount: {
+          label: 'Days',
+          description: 'Number of recent days to show',
+        },
+      },
+      duration: {
+        description:
+          'Shows events whose duration is equal or less than the given day count.',
+        dayCount: {
+          label: 'Days',
+          description: 'The max duration in days',
+        },
+      },
+      blacklist: {
+        description: 'Exclude events by their categories',
+        categories: {
+          label: 'Categories',
+          description: 'Exclude events with the selected categories',
+        },
+        cause: {
+          noCategories: 'At least one category is required',
+        },
+      },
+      whitelist: {
+        description: 'Filter events by their categories',
+        categories: {
+          label: 'Categories',
+          description: 'Include only events with all selected categories.',
+        },
+        cause: {
+          noCategories: 'At least one category is required',
+        },
       },
     },
     workspace: {

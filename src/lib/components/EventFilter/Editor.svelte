@@ -41,6 +41,11 @@
     removeFilter,
   }: Props = $props();
 
+  let editorDescriptionKey = $derived(
+    selectedFilterIdentity &&
+      `filters.editor.${selectedFilterIdentity.type}.description`,
+  );
+
   const filterTypeItems = $derived([
     { value: 'range', label: $i18n.t('filters.range') },
     { value: 'recent', label: $i18n.t('filters.recent') },
@@ -109,25 +114,35 @@
 </script>
 
 <div class="px-6">
-  <Select.Root
-    type="single"
-    onValueChange={onSelectedFilterChanged}
-    value={selectedFilterIdentity?.type}
-    items={filterTypeItems}
-  >
-    <Select.Trigger class="w-45">
-      <Select.Value placeholder={$i18n.t('filters.placeholder')} />
-    </Select.Trigger>
-    <Select.Content>
-      <Select.Group>
-        {#each filterTypeItems as item (item)}
-          <Select.Item value={item.value}>
-            {item.label}
-          </Select.Item>
-        {/each}
-      </Select.Group>
-    </Select.Content>
-  </Select.Root>
+  <div class="flex flex-col gap-4 lg:flex-row">
+    <Select.Root
+      type="single"
+      onValueChange={onSelectedFilterChanged}
+      value={selectedFilterIdentity?.type}
+      items={filterTypeItems}
+    >
+      <Select.Trigger class="w-45">
+        <Select.Value placeholder={$i18n.t('filters.placeholder')} />
+      </Select.Trigger>
+      <Select.Content>
+        <Select.Group>
+          {#each filterTypeItems as item (item)}
+            <Select.Item value={item.value}>
+              {item.label}
+            </Select.Item>
+          {/each}
+        </Select.Group>
+      </Select.Content>
+    </Select.Root>
+
+    {#if editorDescriptionKey}
+      <div class="flex items-center">
+        <p class="text-medium">
+          {$i18n.t(editorDescriptionKey)}
+        </p>
+      </div>
+    {/if}
+  </div>
 
   {#if selectedFilterIdentity?.type === 'recent'}
     {@const filter = findFilterSafely(

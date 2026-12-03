@@ -1,14 +1,15 @@
 <script lang="ts">
   import DatePicker from '$lib/components/composed/DatePicker.svelte';
-  import { Button } from '$lib/components/ui/button';
-  import * as Tooltip from '$lib/components/ui/tooltip';
+  import * as Field from '$lib/components/ui/field';
   import i18n from '$lib/i18n';
   import type { EventFilterType } from '$lib/types/ics-event-filter';
   import {
     dateRangeFilter,
     newEventFilterScopeAll,
   } from '$lib/utils/ics-event-filter';
-  import { type DateValue } from '@internationalized/date';
+  import type { DateValue } from '@internationalized/date';
+  import EditorAction from './EditorAction.svelte';
+  import EditorFrame from './EditorFrame.svelte';
   import type { Props } from './props';
 
   const filterType: EventFilterType = 'range';
@@ -28,53 +29,65 @@
 
   let confirmDisableReason = $derived.by<string>(() => {
     if (!startDate && !endDate) {
-      return $i18n.t('filters.rangeRequired');
+      return $i18n.t('filters.editor.range.cause.rangeBoundaryUnset');
     }
     if (startDate && endDate && startDate > endDate) {
-      return $i18n.t('filters.invalidRange');
+      return $i18n.t('filters.editor.range.cause.invalidRange');
     }
     return '';
   });
-  let isConfirmDisabled = $derived(!!confirmDisableReason?.length);
 
   function confirmFilter() {
     const filter = dateRangeFilter(startDate, endDate);
     if (!filter) {
       // TODO: toast the error
-      throw new Error($i18n.t('filters.invalidRangeError'));
+      throw new Error($i18n.t('filters.editor.range.cause.invalidRangeError'));
     }
     onsubmit(filter);
   }
 </script>
 
-<DatePicker {locale} bind:value={startDate} />
-<DatePicker {locale} bind:value={endDate} />
+<form>
+  <EditorFrame>
+    <Field.Group class="flex w-full max-w-full flex-row">
+      <Field.Field class="flex w-1/2 gap-2">
+        <Field.Label for="start-date">
+          {$i18n.t('filters.editor.range.startDate.label')}
+        </Field.Label>
+        <DatePicker
+          class="max-w-[10rem]"
+          id="start-date"
+          {locale}
+          bind:value={startDate}
+        />
+        <Field.Description>
+          {$i18n.t('filters.editor.range.startDate.description')}
+        </Field.Description>
+      </Field.Field>
 
-<Tooltip.Root>
-  <Tooltip.Trigger>
-    {#snippet child({ props })}
-      <span {...props} class="inline-block w-fit">
-        <Button
-          disabled={isConfirmDisabled}
-          aria-disabled={isConfirmDisabled}
-          onclick={confirmFilter}
-        >
-          {$i18n.t(isEdit ? 'filters.editFilter' : 'filters.addFilter')}
-        </Button>
-      </span>
-    {/snippet}
-  </Tooltip.Trigger>
-  {#if isConfirmDisabled}
-    <Tooltip.Content side="bottom">
-      {confirmDisableReason}
-    </Tooltip.Content>
-  {/if}
-</Tooltip.Root>
+      <Field.Field class="flex w-1/2 gap-2">
+        <Field.Label for="end-date">
+          {$i18n.t('filters.editor.range.endDate.label')}
+        </Field.Label>
+        <DatePicker
+          class="max-w-[10rem]"
+          id="end-date"
+          {locale}
+          bind:value={endDate}
+        />
+        <Field.Description>
+          {$i18n.t('filters.editor.range.endDate.description')}
+        </Field.Description>
+      </Field.Field>
+    </Field.Group>
+  </EditorFrame>
 
-{#if isEdit}
-  <Button
-    onclick={() => {
+  <EditorAction
+    {isEdit}
+    submitDisableReason={confirmDisableReason}
+    onsubmit={confirmFilter}
+    onremove={() => {
       onremove({ type: filterType, scope: newEventFilterScopeAll() });
-    }}>{$i18n.t('filters.removeFilter')}</Button
-  >
-{/if}
+    }}
+  />
+</form>

@@ -102,7 +102,7 @@
   {#if calendarId && icsCalendar?.events}
     <div class="flex h-full min-h-0 w-full min-w-0 flex-col gap-3">
       <!--Filter Helpers-->
-      <Card.Root class="pt-0">
+      <Card.Root class="h-full max-h-[35vh] pt-0">
         <Card.Header class="border-b bg-muted px-4 pt-4">
           <Card.Title>{$i18n.t('filters.workspace.tittle')}</Card.Title>
           <Card.Action>
@@ -113,10 +113,10 @@
             >
           </Card.Action>
         </Card.Header>
-        <Card.Content>
+        <Card.Content class="max-h-full overflow-y-auto">
           <div class="flex min-w-0 justify-between">
             <!--Filter Overview-->
-            <section class="min-w-[240px] flex-1 border-r pr-6">
+            <section class="min-w-60 flex-1 border-r pr-6">
               <EventFilterDescriber
                 filters={filtersInScope}
                 selected={selectedFilterIdentity}
@@ -125,7 +125,7 @@
             </section>
 
             <!--Filter Editor-->
-            <section class="min-w-0 flex-[3]">
+            <section class="min-w-0 flex-3">
               <div class="px-6">
                 <EventFilterEditor
                   bind:selectedFilterIdentity
