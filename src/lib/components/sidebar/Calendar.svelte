@@ -121,7 +121,7 @@
             <ContextMenu.Root>
               <ContextMenu.Trigger>
                 <Sidebar.MenuSubItem>
-                  <div class="calendar-list-item">
+                  <div class="flex items-center justify-between">
                     <span>
                       {name}
                     </span>
@@ -236,11 +236,3 @@
     </Tabs.Root>
   </Dialog.Content>
 </Dialog.Root>
-
-<style>
-  .calendar-list-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-</style>

@@ -107,17 +107,14 @@
     display: flex;
     flex-direction: column;
     flex: 1;
+    gap: 3vh;
     min-height: 0;
     height: 100%;
     overflow: hidden;
-    row-gap: 3vh;
   }
 
   .chart-control {
     display: flex;
-    flex-direction: rows;
-    justify-content: left;
-    align-items: left;
     gap: 10px;
   }
 </style>

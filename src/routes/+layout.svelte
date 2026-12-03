@@ -48,14 +48,14 @@
     {@render $sidebarContent()}
   {/if}
   <Sidebar.Inset class="min-w-0">
-    <main>
+    <div class="min-h flex h-full flex-col">
       <div class="header">
-        <div class="header-left">
+        <div class="flex items-center gap-4">
           <Sidebar.Trigger />
           <strong>{$i18n.t('appName')}</strong>
         </div>
 
-        <div class="app-control">
+        <div class="flex gap-2">
           <DropdownMenu.Root>
             <DropdownMenu.Trigger
               class={buttonVariants({ variant: 'outline', size: 'icon' })}
@@ -98,7 +98,7 @@
       <TooltipProvider>
         {@render children()}
       </TooltipProvider>
-    </main>
+    </div>
   </Sidebar.Inset>
 </Sidebar.Provider>
 
@@ -114,14 +114,10 @@
   }
 
   :root {
-    font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
+    font-family: 'Inter Variable', sans-serif;
     font-size: 16px;
     line-height: 24px;
     font-weight: 400;
-
-    color: #0f0f0f;
-    background-color: #f6f6f6;
-
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -130,34 +126,13 @@
   }
 
   .header {
-    grid-area: header;
-    background-color: var(--header-bg);
-    color: var(--header-text);
-    border-bottom: 1px solid var(--header-border);
     display: flex;
     align-items: center;
     justify-content: space-between;
+    background-color: var(--background);
+    color: var(--foreground);
+    border-bottom: 1px solid var(--border);
     padding: 10px 20px;
     transition: background-color 0.3s;
-  }
-
-  .header-left {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-  }
-
-  .app-control {
-    display: flex;
-    justify-content: space-between;
-    gap: 10px;
-  }
-
-  main {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-height: 0;
-    height: 100%;
   }
 </style>
