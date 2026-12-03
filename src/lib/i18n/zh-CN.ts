@@ -25,14 +25,83 @@ const zhCN = {
     blacklist: '分类黑名单',
     whitelist: '分类白名单',
     placeholder: '筛选',
-    addFilter: '添加筛选',
-    editFilter: '编辑筛选',
+    applyFilter: '应用此筛选条件',
     removeFilter: '删除筛选',
-    resetFilters: '重置筛选',
-    rangeRequired: '请设置日期范围。',
-    invalidRange: '开始日期不能晚于结束日期。',
-    invalidRangeError: '日期范围无效。',
-    categoryPlaceholder: '分类',
+    resetFilters: '重置所有筛选',
+    editor: {
+      range: {
+        description:
+          '按以下三种模式之一筛选日程：指定日期之后、指定日期之前，或两个日期之间的范围。',
+        startDate: {
+          label: '选择开始日期',
+          description: '留空则从最早开始筛选',
+        },
+        endDate: {
+          label: '选择结束日期',
+          description: '留空则筛选到最晚',
+        },
+        cause: {
+          rangeBoundaryUnset: '请设置日期范围。',
+          invalidRange: '开始日期和结束日期至少需要填写一个。',
+          invalidRangeError: '日期范围无效。',
+        },
+      },
+      recent: {
+        description:
+          '显示与最近 N 天有重叠的日程，而不仅是开始时间位于其中的日程。',
+        dayCount: {
+          label: '天数',
+          description: '要显示的近期天数',
+        },
+      },
+      duration: {
+        description: '显示持续时间小于或等于指定天数的日程。',
+        dayCount: {
+          label: '天数',
+          description: '最大持续时间（天）',
+        },
+      },
+      blacklist: {
+        description: '按类别排除日程',
+        categories: {
+          label: '类别',
+          description: '排除具有所选类别的日程',
+        },
+        cause: {
+          noCategories: '至少需要一个类别',
+        },
+      },
+      whitelist: {
+        description: '按类别筛选日程',
+        categories: {
+          label: '类别',
+          description: '仅包含具有所有所选类别的日程。',
+        },
+        cause: {
+          noCategories: '至少需要一个类别',
+        },
+      },
+    },
+    workspace: {
+      tittle: '日程过滤器',
+    },
+    overview: {
+      empty: '没有生效中的筛选条件',
+      heading: '将筛选符合以下条件的日程：',
+    },
+    description: {
+      range: {
+        closed: '发生在 {{start,bold}}~{{end,bold}} 内',
+        after: '结束时间晚于 {{value,bold}}',
+        before: '开始时间早于 {{value, bold}}',
+      },
+      recent: '发生在近 {{count, bold}} 天',
+      duration: '持续时间不超过 {{count, bold}} 天',
+      whitelist_single: '类别是 {{value, bold}}',
+      whitelist_multiple: '类别是 [{{value, bold}}] 中的任意一种',
+      blacklist_single: '类别不是 {{value, bold}}',
+      blacklist_multiple: '类别不是 [{{value, bold}}] 中的任意一种',
+    },
   },
 
   calendar: {

@@ -14,7 +14,7 @@ const en = {
     name: 'Name',
     url: 'URL',
     category: 'Category',
-    days: 'days',
+    days: 'day(s)',
     selectDate: 'Select a date',
   },
 
@@ -25,14 +25,86 @@ const en = {
     blacklist: 'Categories Blacklist',
     whitelist: 'Categories Whitelist',
     placeholder: 'Filter',
-    addFilter: 'Add filter',
-    editFilter: 'Edit filter',
+    applyFilter: 'Apply This Filter',
     removeFilter: 'Remove filter',
-    resetFilters: 'Reset Filters',
-    rangeRequired: 'Please set the range.',
-    invalidRange: 'Start date must not be after the end date.',
-    invalidRangeError: 'Invalid date range.',
-    categoryPlaceholder: 'Category',
+    resetFilters: 'Reset All Filters',
+    editor: {
+      range: {
+        description:
+          'Filters events in one of these three modes: after a date, before a date, or a range between two dates.',
+        startDate: {
+          label: 'Select Start Date',
+          description: 'Unset it to filter from the beginning',
+        },
+        endDate: {
+          label: 'Select End Date',
+          description: 'Unset it to filter to the end',
+        },
+        cause: {
+          rangeBoundaryUnset: 'Please set the range.',
+          invalidRange: 'Either start or end date is required.',
+          invalidRangeError: 'Invalid date range.',
+        },
+      },
+      recent: {
+        description:
+          'Shows events overlapping the last N days, not only those starting inside it.',
+        dayCount: {
+          label: 'Days',
+          description: 'Number of recent days to show',
+        },
+      },
+      duration: {
+        description:
+          'Shows events whose duration is equal or less than the given day count.',
+        dayCount: {
+          label: 'Days',
+          description: 'The max duration in days',
+        },
+      },
+      blacklist: {
+        description: 'Exclude events by their categories',
+        categories: {
+          label: 'Categories',
+          description: 'Exclude events with the selected categories',
+        },
+        cause: {
+          noCategories: 'At least one category is required',
+        },
+      },
+      whitelist: {
+        description: 'Filter events by their categories',
+        categories: {
+          label: 'Categories',
+          description: 'Include only events with all selected categories.',
+        },
+        cause: {
+          noCategories: 'At least one category is required',
+        },
+      },
+    },
+    workspace: {
+      tittle: 'Calendar Event Filters',
+    },
+    overview: {
+      empty: 'No active filter',
+      heading: 'Filter calendar events that:',
+    },
+    description: {
+      range: {
+        closed: 'Last between {{start,bold}} and {{end,bold}}',
+        after: 'End after {{value,bold}}',
+        before: 'Start before {{value, bold}}',
+      },
+      recent_one: 'In recent {{count, bold}} day',
+      recent_other: 'In recent {{count, bold}} days',
+      duration_one: 'Last for no more than {{count, bold}} day',
+      duration_other: 'Last for no more than {{count, bold}} days',
+      whitelist_single: 'Are this category: {{value, bold}}',
+      whitelist_multiple: 'Are one these categories: {{value, bold}}',
+      blacklist_single: 'Are not this category: {{value, bold}}',
+      blacklist_multiple: 'Are none of these categories: {{value, bold}}',
+    },
   },
 
   calendar: {
