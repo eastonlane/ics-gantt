@@ -34,7 +34,12 @@ impl CalendarService {
         &self,
         calendar: CalendarType,
     ) -> Result<Vec<CalendarType>, ServiceError> {
-        let calendar = CalendarType::ensure_id(calendar);
+        let current_time = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_err(ServiceError::Clock)?
+            .as_millis() as i64;
+        let mut calendar = CalendarType::ensure_id(calendar);
+        *calendar.created_mut() = current_time;
         let calendar = match calendar {
             CalendarType::Url(mut url_calendar) => {
                 let contents = api::get_ics_from_url(&url_calendar.url)
@@ -45,10 +50,7 @@ impl CalendarService {
                     .save_ics(&url_calendar.id, contents.as_bytes())
                     .map_err(ServiceError::Store)?;
                 url_calendar.path = path.clone();
-                url_calendar.last_sync = SystemTime::now()
-                    .duration_since(UNIX_EPOCH)
-                    .map_err(ServiceError::Clock)?
-                    .as_secs() as i64;
+                url_calendar.last_sync = current_time;
                 CalendarType::Url(url_calendar)
             }
             _ => calendar,
@@ -79,7 +81,7 @@ impl CalendarService {
         url_calendar.last_sync = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map_err(ServiceError::Clock)?
-            .as_secs() as i64;
+            .as_millis() as i64;
 
         self.store
             .update(&id, calendar)

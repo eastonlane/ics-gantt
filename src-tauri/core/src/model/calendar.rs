@@ -66,4 +66,11 @@ impl CalendarType {
             Self::Url(calendar) => &calendar.name,
         }
     }
+
+    pub fn created_mut(&mut self) -> &mut i64 {
+        match self {
+            Self::File(f) => &mut f.created,
+            Self::Url(u) => &mut u.created,
+        }
+    }
 }
