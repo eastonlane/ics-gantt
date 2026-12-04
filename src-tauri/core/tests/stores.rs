@@ -1,7 +1,7 @@
 use tempfile::tempdir;
 
 use ics_gantt_core::model::{CalendarType, FileCalendarStoreType, UrlCalendarStoreType};
-use ics_gantt_core::store::{CalendarStore, safe_filename};
+use ics_gantt_core::store::CalendarStore;
 use uuid::Uuid;
 
 fn file_calendar(name: &str, created: i64) -> CalendarType {
@@ -52,7 +52,7 @@ fn removes_a_calendar_by_name() {
     let remove = url_calendar("remove", 2);
     store.save(&keep).unwrap();
     store.save(&remove).unwrap();
-    assert_eq!(store.remove_calendar("remove").unwrap(), vec![keep]);
+    assert_eq!(store.remove_calendar(remove.id()).unwrap(), vec![keep]);
 }
 
 #[test]
@@ -61,12 +61,6 @@ fn empty_file_is_treated_as_an_empty_store() {
     let store = CalendarStore::new(directory.path());
     std::fs::write(store.store_file_path(), "").unwrap();
     assert!(store.read().unwrap().is_empty());
-}
-
-#[test]
-fn strips_path_characters_from_managed_file_names() {
-    assert_eq!(safe_filename("../../my:calendar"), "_.._my_calendar.ics");
-    assert_eq!(safe_filename("events.ICS"), "events.ICS");
 }
 
 #[test]

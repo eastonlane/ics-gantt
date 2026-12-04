@@ -10,8 +10,8 @@
   import { appStateKey } from '$lib/const';
   import i18n from '$lib/i18n';
   import type { createAppState } from '$lib/state.svelte';
-  import { appCalendarStore } from '$lib/stores/data';
-  import { sidebarContent } from '$lib/stores/sidebar';
+  import { appCalendarState } from '$lib/states/calendar';
+  import { sidebarContent } from '$lib/states/sidebar';
   import type { AppIcsCalendar } from '$lib/types/data';
   import type {
     EventFilter,
@@ -38,10 +38,10 @@
   });
 
   let appCalendar = $derived.by<AppIcsCalendar | null>(() => {
-    if (!$appCalendarStore.length) {
+    if (!$appCalendarState.length) {
       return null;
     }
-    const item = $appCalendarStore.find((x) => x.isVisible);
+    const item = $appCalendarState.find((x) => x.isVisible);
     if (!item) {
       return null;
     }

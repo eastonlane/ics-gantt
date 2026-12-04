@@ -1,43 +1,14 @@
 //TODO: all these operation need error check
 import { getCurrentEnv } from '$lib/env';
 import type {
-  AppIcsCalendar,
   BaseCalendar,
   StoredCalendar,
   StoredCalendarInput,
 } from '$lib/types/data';
 import * as uuidTauri from '@marrionesa/plugin-uuid';
-import { writable } from 'svelte/store';
-import { convertIcsCalendar } from 'ts-ics';
 import * as uuidWeb from 'uuid';
-import * as tauri from './data-tauri';
-import * as web from './data-web';
-
-export const storedCalendarStore = writable<StoredCalendar[]>([]);
-export const appCalendarStore = writable<AppIcsCalendar[]>([]); // TODO: lazy load ics calendar
-
-let inited = false;
-export function initStore() {
-  if (inited) {
-    return;
-  }
-  storedCalendarStore.subscribe((stored) => {
-    Promise.all(
-      stored.map(async (calendar) => {
-        const icsContent = new TextDecoder().decode(
-          await readIcsContents(calendar),
-        );
-        const icsCalendar = convertIcsCalendar(undefined, icsContent);
-        return {
-          ...calendar,
-          icsCalendar,
-          created: new Date(calendar.created),
-        } as AppIcsCalendar;
-      }),
-    ).then((x) => appCalendarStore.set(x));
-  });
-  inited = true;
-}
+import * as tauri from './tauri';
+import * as web from './web';
 
 /**
  * Reset the store data, including the calendar metadata and managed ICS file(tauri mode).
@@ -70,7 +41,6 @@ export async function addStoredCalendar(
       result = web.addStoredCalendar(calendar);
       break;
   }
-  storedCalendarStore.set(result);
   return result;
 }
 
@@ -87,7 +57,6 @@ export async function updateStoredCalendar(
       result = web.updateStoredCalendar(id, value);
       break;
   }
-  storedCalendarStore.set(result);
   return result;
 }
 
@@ -108,7 +77,6 @@ export async function removeStoredCalendar(
       result = web.removeStoredCalendar(id);
       break;
   }
-  storedCalendarStore.set(result);
   return result;
 }
 
@@ -128,7 +96,6 @@ export async function loadStoredCalendars(): Promise<StoredCalendar[]> {
     default:
       return [];
   }
-  storedCalendarStore.set(result);
   return result;
 }
 
@@ -162,36 +129,6 @@ export function readIcsContents(calendar: BaseCalendar): Promise<Uint8Array> {
     case 'web':
       return web.readIcsContents(calendar);
   }
-}
-/**
- * load calendar and enrich the content. This is for UI layer.
- * @returns Calendar list containing both calendar metadata and contents.
- */
-export async function restoreCalendars(): Promise<StoredCalendar[]> {
-  let result: StoredCalendar[];
-  switch (getCurrentEnv()) {
-    case 'tauri':
-      result = await tauri.restoreCalendars();
-      break;
-    case 'web':
-      result = web.restoreCalendars();
-      break;
-  }
-  storedCalendarStore.set(result);
-  return result;
-}
-
-export async function updateCalendarsVisibility(
-  visiableCalendarIdList: string[],
-) {
-  appCalendarStore.update((it) =>
-    it.map(
-      (calendar) =>
-        (visiableCalendarIdList.find((x) => x === calendar.id)
-          ? { ...calendar, isVisible: true }
-          : { ...calendar, isVisible: false }) as AppIcsCalendar,
-    ),
-  );
 }
 
 async function newCalendarId(): Promise<string> {

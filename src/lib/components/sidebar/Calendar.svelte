@@ -10,20 +10,19 @@
   import { getCurrentEnv } from '$lib/env';
   import i18n from '$lib/i18n';
   import {
-    addStoredCalendar,
-    appCalendarStore,
-    removeStoredCalendar,
-    restoreCalendars,
-    saveIcsContents,
+    appCalendarState,
     updateCalendarsVisibility,
-  } from '$lib/stores/data';
+  } from '$lib/states/calendar';
+  import { CalendarStore } from '$lib/stores';
   import { copyToClipBoard } from '$lib/utils/clipboard';
+  import { rebuildCalendarData } from '$lib/utils/data';
   import { Eye, EyeOff } from '@lucide/svelte';
   import Plus from '@lucide/svelte/icons/plus';
   import { convertIcsCalendar } from 'ts-ics';
 
   let dialogOpen = $state(false);
-  let calendarNameList = $derived($appCalendarStore.map((x) => x.name));
+  let calendarNameList = $derived($appCalendarState.map((x) => x.name));
+  let isWriting = $state(false);
 
   let singleSelectedCalendar = $state<string>();
   let selectedCalendarList = $derived.by(() => {
@@ -44,7 +43,6 @@
   }
 
   function closeDialog() {
-    restoreCalendars();
     dialogOpen = false;
   }
 
@@ -52,55 +50,76 @@
     singleSelectedCalendar = isVisiblePrev ? undefined : id;
   }
 
-  function removeCalendar(name: string) {
-    removeStoredCalendar(name);
+  async function removeCalendar(id: string) {
+    if (isWriting) return;
+    isWriting = true;
+    try {
+      await CalendarStore.removeStoredCalendar(id).then(rebuildCalendarData);
+    } finally {
+      isWriting = false;
+    }
   }
 
   async function addFileCalendar(form: FormData) {
-    const file = form.get('files') as File;
-    const name = form.get('name') as string;
-    if (isCalendarNameUsed(name)) {
-      // TODO: toast error or form validate
-      return;
+    if (isWriting) return;
+    isWriting = true;
+    try {
+      const file = form.get('files') as File;
+      const name = form.get('name') as string;
+      if (isCalendarNameUsed(name)) {
+        // TODO: toast error or form validate
+        return;
+      }
+      const contents = await file.arrayBuffer();
+      const icsCalendar = convertIcsCalendar(
+        undefined,
+        new TextDecoder().decode(contents),
+      );
+      const created = new Date();
+      const path = await CalendarStore.saveIcsContents(name, contents);
+      const stored = {
+        type: 'file' as const,
+        name,
+        path,
+        created: Math.floor(created.getTime() / 1000),
+      };
+      await CalendarStore.addStoredCalendar(stored).then(rebuildCalendarData);
+      closeDialog();
+    } finally {
+      isWriting = false;
     }
-    const contents = await file.arrayBuffer();
-    const icsCalendar = convertIcsCalendar(
-      undefined,
-      new TextDecoder().decode(contents),
-    );
-    const created = new Date();
-    const path = await saveIcsContents(name, contents);
-    const stored = {
-      type: 'file' as const,
-      name,
-      path,
-      created: Math.floor(created.getTime() / 1000),
-    };
-    await addStoredCalendar(stored);
-    closeDialog();
   }
 
   async function addUrlcalendar(form: FormData) {
-    const name = form.get('name') as string;
-    const url = form.get('url') as string;
-    if (isCalendarNameUsed(name)) {
-      // TODO: toast error or form validate
-      return;
+    if (isWriting) return;
+    isWriting = true;
+    try {
+      const name = form.get('name') as string;
+      const url = form.get('url') as string;
+      if (isCalendarNameUsed(name)) {
+        // TODO: toast error or form validate
+        return;
+      }
+      const contentType = await getContentType(url);
+      if (contentType?.toLowerCase() !== 'text/calendar') {
+        //TODO toast an error
+        return;
+      }
+      console.log('set iswriting to true');
+      await new Promise((x) => setTimeout(x, 3000)).then(() =>
+        CalendarStore.addStoredCalendar({
+          type: 'url',
+          name,
+          url,
+          path: '',
+          created: new Date().getTime(),
+          lastSync: new Date().getTime(),
+        }).then(rebuildCalendarData),
+      );
+      closeDialog();
+    } finally {
+      isWriting = false;
     }
-    const contentType = await getContentType(url);
-    if (contentType?.toLowerCase() !== 'text/calendar') {
-      //TODO toast an error
-      return;
-    }
-    addStoredCalendar({
-      type: 'url',
-      name,
-      url,
-      path: '',
-      created: new Date().getTime(),
-      lastSync: new Date().getTime(),
-    });
-    closeDialog();
   }
 </script>
 
@@ -114,7 +133,7 @@
         </Dialog.Trigger>
       </Sidebar.GroupAction>
       <Sidebar.Menu>
-        {#each $appCalendarStore as { id, name, icsCalendar, ...restProps } (id)}
+        {#each $appCalendarState as { id, name, icsCalendar, ...restProps } (id)}
           {@const isVisible = !!selectedCalendarList.find((x) => x === id)}
           <Sidebar.MenuSub>
             <!-- <Sidebar.GroupAction /> -->
@@ -150,7 +169,7 @@
                   </ContextMenu.ContextMenuItem>
                 {/if}
                 <ContextMenu.ContextMenuItem
-                  onclick={() => removeCalendar(name)}
+                  onclick={async () => await removeCalendar(id)}
                 >
                   {$i18n.t('calendar.remove')}
                 </ContextMenu.ContextMenuItem>
@@ -198,13 +217,8 @@
               <Input name="files" required type="file" accept=".ics" />
             </Field.Field>
           </Field.Set>
-          <Dialog.Footer>
-            <Button type="submit">{$i18n.t('common.add')}</Button>
-            <Button type="reset">{$i18n.t('common.reset')}</Button>
-            <Dialog.Close class={buttonVariants()} type="button">
-              {$i18n.t('common.cancel')}
-            </Dialog.Close>
-          </Dialog.Footer>
+
+          {@render formAction()}
         </form>
       </Tabs.Content>
       <Tabs.Content value="url">
@@ -228,15 +242,22 @@
               <Input required name="url" type="url" />
             </Field.Field>
           </Field.Set>
-          <Dialog.Footer>
-            <Button type="submit">{$i18n.t('common.add')}</Button>
-            <Button type="reset">{$i18n.t('common.reset')}</Button>
-            <Dialog.Close class={buttonVariants()} type="button">
-              {$i18n.t('common.cancel')}
-            </Dialog.Close>
-          </Dialog.Footer>
+
+          {@render formAction()}
         </form>
       </Tabs.Content>
     </Tabs.Root>
   </Dialog.Content>
 </Dialog.Root>
+
+{#snippet formAction()}
+  <Dialog.Footer>
+    <Button disabled={isWriting} type="submit">
+      {$i18n.t('common.add')}
+    </Button>
+    <Button type="reset">{$i18n.t('common.reset')}</Button>
+    <Dialog.Close class={buttonVariants()} type="button">
+      {$i18n.t('common.cancel')}
+    </Dialog.Close>
+  </Dialog.Footer>
+{/snippet}
