@@ -10,20 +10,18 @@
   import { getCurrentEnv } from '$lib/env';
   import i18n from '$lib/i18n';
   import {
-    addStoredCalendar,
-    appCalendarStore,
-    removeStoredCalendar,
-    restoreCalendars,
-    saveIcsContents,
+    appCalendarState,
     updateCalendarsVisibility,
-  } from '$lib/stores/data';
+  } from '$lib/states/calendar';
+  import { CalendarStore } from '$lib/stores';
   import { copyToClipBoard } from '$lib/utils/clipboard';
+  import { rebuildCalendarData } from '$lib/utils/data';
   import { Eye, EyeOff } from '@lucide/svelte';
   import Plus from '@lucide/svelte/icons/plus';
   import { convertIcsCalendar } from 'ts-ics';
 
   let dialogOpen = $state(false);
-  let calendarNameList = $derived($appCalendarStore.map((x) => x.name));
+  let calendarNameList = $derived($appCalendarState.map((x) => x.name));
 
   let singleSelectedCalendar = $state<string>();
   let selectedCalendarList = $derived.by(() => {
@@ -44,7 +42,6 @@
   }
 
   function closeDialog() {
-    restoreCalendars();
     dialogOpen = false;
   }
 
@@ -52,8 +49,8 @@
     singleSelectedCalendar = isVisiblePrev ? undefined : id;
   }
 
-  function removeCalendar(name: string) {
-    removeStoredCalendar(name);
+  function removeCalendar(id: string) {
+    CalendarStore.removeStoredCalendar(id).then(rebuildCalendarData);
   }
 
   async function addFileCalendar(form: FormData) {
@@ -69,14 +66,14 @@
       new TextDecoder().decode(contents),
     );
     const created = new Date();
-    const path = await saveIcsContents(name, contents);
+    const path = await CalendarStore.saveIcsContents(name, contents);
     const stored = {
       type: 'file' as const,
       name,
       path,
       created: Math.floor(created.getTime() / 1000),
     };
-    await addStoredCalendar(stored);
+    await CalendarStore.addStoredCalendar(stored).then(rebuildCalendarData);
     closeDialog();
   }
 
@@ -92,14 +89,14 @@
       //TODO toast an error
       return;
     }
-    addStoredCalendar({
+    CalendarStore.addStoredCalendar({
       type: 'url',
       name,
       url,
       path: '',
       created: new Date().getTime(),
       lastSync: new Date().getTime(),
-    });
+    }).then(rebuildCalendarData);
     closeDialog();
   }
 </script>
@@ -114,7 +111,7 @@
         </Dialog.Trigger>
       </Sidebar.GroupAction>
       <Sidebar.Menu>
-        {#each $appCalendarStore as { id, name, icsCalendar, ...restProps } (id)}
+        {#each $appCalendarState as { id, name, icsCalendar, ...restProps } (id)}
           {@const isVisible = !!selectedCalendarList.find((x) => x === id)}
           <Sidebar.MenuSub>
             <!-- <Sidebar.GroupAction /> -->
@@ -149,9 +146,7 @@
                     {$i18n.t('calendar.copyUrl')}
                   </ContextMenu.ContextMenuItem>
                 {/if}
-                <ContextMenu.ContextMenuItem
-                  onclick={() => removeCalendar(name)}
-                >
+                <ContextMenu.ContextMenuItem onclick={() => removeCalendar(id)}>
                   {$i18n.t('calendar.remove')}
                 </ContextMenu.ContextMenuItem>
               </ContextMenu.Content>

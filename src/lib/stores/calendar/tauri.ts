@@ -49,7 +49,3 @@ export async function readIcsContents({
   const bytes = await invoke<number[]>('read_ics_file', { path });
   return new Uint8Array(bytes);
 }
-
-export function restoreCalendars(): Promise<StoredCalendar[]> {
-  return loadStoredCalendars();
-}

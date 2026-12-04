@@ -47,7 +47,3 @@ export async function readIcsContents(
   }
   return await webapi.getCalendarContent(calendar.url);
 }
-
-export function restoreCalendars(): StoredCalendar[] {
-  return loadStoredCalendars();
-}
