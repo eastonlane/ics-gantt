@@ -1,5 +1,7 @@
 use tauri::Manager;
 
+const DATA_DIR_NAME: &str = "data";
+
 pub use ics_gantt_core::{model, service, store};
 
 fn service(app: &tauri::AppHandle) -> Result<service::CalendarService, String> {
@@ -7,13 +9,15 @@ fn service(app: &tauri::AppHandle) -> Result<service::CalendarService, String> {
         .path()
         .app_data_dir()
         .map_err(|error| error.to_string())?;
-    Ok(service::CalendarService::from_app_data_root(&app_data_root))
+    Ok(service::CalendarService::from_app_data_root(
+        &app_data_root.join(DATA_DIR_NAME),
+    ))
 }
 
 fn data_directory(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
     app.path()
         .app_data_dir()
-        .map(|path| path.join(service::DATA_DIR_NAME))
+        .map(|path| path.join(DATA_DIR_NAME))
         .map_err(|error| error.to_string())
 }
 
