@@ -37,7 +37,7 @@
       </Field.Content>
 
       <div class="min-w-0 flex-1">
-        <InputGroup.Root class="max-w-24 ">
+        <InputGroup.Root class="max-w-30 ">
           <InputGroup.Input
             id="day-count"
             type="number"
