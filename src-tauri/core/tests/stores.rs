@@ -52,7 +52,7 @@ fn removes_a_calendar_by_name() {
     let remove = url_calendar("remove", 2);
     store.save(&keep).unwrap();
     store.save(&remove).unwrap();
-    assert_eq!(store.remove_calendar("remove").unwrap(), vec![keep]);
+    assert_eq!(store.remove_calendar(remove.id()).unwrap(), vec![keep]);
 }
 
 #[test]
