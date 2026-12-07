@@ -3,20 +3,20 @@
   import * as Tooltip from '$lib/components/ui/tooltip';
   import i18n from '$lib/i18n';
   import type {
-    EventFilter,
     EventFilterIndentity,
+    EventFilterMetadataUnion,
   } from '$lib/types/ics-event-filter';
   import type { SupportedLocale } from '$lib/types/locale';
-  import { getFilterIdentify, isSameFilter } from '$lib/utils/ics-event-filter';
+  import { getFilterIdentity, isSameFilter } from '$lib/utils/ics-event-filter';
 
   let {
     locale,
-    filters = [],
+    metadataList = [],
     selected,
     onFilterChecked,
   }: {
     locale: SupportedLocale;
-    filters: EventFilter[];
+    metadataList: EventFilterMetadataUnion[];
     selected?: EventFilterIndentity;
     onFilterChecked?: (filter: EventFilterIndentity) => void;
   } = $props();
@@ -46,12 +46,12 @@
   }
 
   function describeFilter(
-    filter: EventFilter,
+    filter: EventFilterMetadataUnion,
   ): ReturnType<typeof parseTemplate> {
     return parseTemplate(getFilterDescriptionTemplate(filter));
   }
 
-  function getFilterDescriptionTemplate(filter: EventFilter) {
+  function getFilterDescriptionTemplate(filter: EventFilterMetadataUnion) {
     const stringifyTimestamp = (ts: number) =>
       new Date(ts).toLocaleDateString(locale);
     switch (filter.type) {
@@ -98,11 +98,11 @@
     }
   }
 
-  function getFilterLongTextMetadata(filter: EventFilter) {
-    switch (filter.type) {
+  function getLongTextFromMetadata(metadata: EventFilterMetadataUnion) {
+    switch (metadata.type) {
       case 'whitelist':
       case 'blacklist':
-        return filter.value.join(',');
+        return metadata.value.join(',');
     }
     return;
   }
@@ -120,20 +120,23 @@
   {/each}
 {/snippet}
 
-{#snippet filterDescription(isSelected: boolean, filter: EventFilter)}
+{#snippet filterDescription(
+  isSelected: boolean,
+  meta: EventFilterMetadataUnion,
+)}
   <Button
     class="min-w-0"
     variant={isSelected ? 'secondary' : 'ghost'}
-    onclick={() => onFilterChecked?.(filter)}
+    onclick={() => onFilterChecked?.(meta)}
   >
-    {@render renderTemplate(describeFilter(filter))}
+    {@render renderTemplate(describeFilter(meta))}
   </Button>
 {/snippet}
 
 <div class="flex flex-col items-start">
   <Tooltip.Root>
     <Tooltip.Provider>
-      {@const anyActiveFilter = filters?.length}
+      {@const anyActiveFilter = metadataList?.length}
       <h3 class="text-sm font-semibold">
         {$i18n.t(
           anyActiveFilter
@@ -142,16 +145,16 @@
         )}
       </h3>
       {#if anyActiveFilter}
-        {#each filters as filter (getFilterIdentify(filter))}
-          {@const isSelected = selected && isSameFilter(selected, filter)}
-          {@const longText = getFilterLongTextMetadata(filter)}
+        {#each metadataList as metadata (getFilterIdentity(metadata))}
+          {@const isSelected = selected && isSameFilter(selected, metadata)}
+          {@const longText = getLongTextFromMetadata(metadata)}
           {#if longText?.length}
             <Tooltip.Trigger class="max-w-full overflow-hidden">
-              {@render filterDescription(!!isSelected, filter)}
+              {@render filterDescription(!!isSelected, metadata)}
             </Tooltip.Trigger>
             <Tooltip.Content>{longText}</Tooltip.Content>
           {:else}
-            {@render filterDescription(!!isSelected, filter)}
+            {@render filterDescription(!!isSelected, metadata)}
           {/if}
         {/each}
       {/if}

@@ -1,20 +1,28 @@
 import type {
+  BlacklistEventFilterMetadata,
   CalendarIdType,
-  ConcreteEventFilter,
+  IEventFilter,
 } from '$lib/types/ics-event-filter';
+
+export function buildCategoriesBlackFilter(
+  metadata: BlacklistEventFilterMetadata,
+): IEventFilter<'blacklist'> {
+  return {
+    metadata,
+    filterFunc: (ev) =>
+      ev.categories
+        ? ev.categories.some((x) => metadata.value.every((y) => y !== x))
+        : true,
+  };
+}
 
 export function categoriesBlackFilter(
   blackList: string[] = [],
   calendarId: CalendarIdType,
-): ConcreteEventFilter<'blacklist'> {
-  const value = [...blackList];
-  return {
+): IEventFilter<'blacklist'> {
+  return buildCategoriesBlackFilter({
     type: 'blacklist',
     scope: { kind: 'single', calendarId },
-    value,
-    filterFunc: (ev) =>
-      ev.categories
-        ? ev.categories.some((x) => value.every((y) => y !== x))
-        : true,
-  };
+    value: [...blackList],
+  });
 }

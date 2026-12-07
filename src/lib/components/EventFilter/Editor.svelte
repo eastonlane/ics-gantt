@@ -5,6 +5,7 @@
     CalendarIdType,
     EventFilter,
     EventFilterIndentity,
+    EventFilterMetadataUnion,
     EventFilterType,
   } from '$lib/types/ics-event-filter';
   import type { SupportedLocale } from '$lib/types/locale';
@@ -54,27 +55,32 @@
     { value: 'whitelist', label: $i18n.t('filters.whitelist') },
   ]);
 
-  function doUpsertFilter(f: EventFilter) {
+  function doUpsertFilter(filter: EventFilter) {
     if (upsertFilter) {
-      upsertFilter(f);
+      upsertFilter(filter);
     } else {
-      filters = [...filters.filter((x) => !isSameFilter(x, f)), f];
+      filters = [
+        ...filters.filter((x) => !isSameFilter(x.metadata, filter.metadata)),
+        filter,
+      ];
     }
   }
-  function doRemoveFilter(f: EventFilterIndentity) {
+  function doRemoveFilter(identity: EventFilterIndentity) {
     if (removeFilter) {
-      removeFilter(f);
+      removeFilter(identity);
     } else {
-      filters = [...filters.filter((x) => !isSameFilter(x, f))];
+      filters = [...filters.filter((x) => !isSameFilter(x.metadata, identity))];
     }
   }
-  function findFilterSafely<T extends EventFilterType>({
+  function findFilterMetadata<T extends EventFilterType>({
     type,
     scope,
   }: EventFilterIndentity & { type: T }):
-    Extract<EventFilter, { type: T }> | undefined {
-    return filters.find((x) => isSameFilter(x, { type, scope })) as
-      Extract<EventFilter, { type: T }> | undefined;
+    Extract<EventFilterMetadataUnion, { type: T }> | undefined {
+    return filters
+      .map((x) => x.metadata)
+      .find((x) => isSameFilter(x, { type, scope })) as
+      Extract<EventFilterMetadataUnion, { type: T }> | undefined;
   }
 
   function getFilterIdentity<T extends EventFilterType>(
@@ -145,62 +151,62 @@
   </div>
 
   {#if selectedFilterIdentity?.type === 'recent'}
-    {@const filter = findFilterSafely(
+    {@const metadata = findFilterMetadata(
       getFilterIdentity(selectedFilterIdentity.type, calendarId),
     )}
     <RecentFilterComp
       onsubmit={doUpsertFilter}
       onremove={doRemoveFilter}
-      isEdit={filter}
-      defaultValue={filter?.value}
+      isEdit={metadata}
+      defaultValue={metadata?.value}
     />
   {:else if selectedFilterIdentity?.type === 'duration'}
-    {@const filter = findFilterSafely(
+    {@const metadata = findFilterMetadata(
       getFilterIdentity(selectedFilterIdentity.type, calendarId),
     )}
     <DurationFilterComp
       onsubmit={doUpsertFilter}
       onremove={doRemoveFilter}
-      isEdit={filter}
-      defaultValue={filter?.value}
+      isEdit={metadata}
+      defaultValue={metadata?.value}
     />
   {:else if selectedFilterIdentity?.type === 'range'}
-    {@const filter = findFilterSafely(
+    {@const metadata = findFilterMetadata(
       getFilterIdentity(selectedFilterIdentity.type, calendarId),
     )}
     <RangeFilterComp
       {locale}
       onsubmit={doUpsertFilter}
       onremove={doRemoveFilter}
-      isEdit={filter}
-      defaultStart={filter?.start}
-      defaultEnd={filter?.end}
+      isEdit={metadata}
+      defaultStart={metadata?.start}
+      defaultEnd={metadata?.end}
     />
   {:else if selectedFilterIdentity?.type === 'whitelist'}
     {#key calendarId}
-      {@const filter = findFilterSafely(
+      {@const metadata = findFilterMetadata(
         getFilterIdentity(selectedFilterIdentity.type, calendarId),
       )}
       <CategoriesWhiteFilterComp
         onsubmit={doUpsertFilter}
         onremove={doRemoveFilter}
         {categories}
-        isEdit={filter}
-        defaultValue={filter?.value}
+        isEdit={metadata}
+        defaultValue={metadata?.value}
         {calendarId}
       />
     {/key}
   {:else if selectedFilterIdentity?.type === 'blacklist'}
     {#key calendarId}
-      {@const filter = findFilterSafely(
+      {@const metadata = findFilterMetadata(
         getFilterIdentity(selectedFilterIdentity.type, calendarId),
       )}
       <CategoriesBlackFilterComp
         onsubmit={doUpsertFilter}
         onremove={doRemoveFilter}
         {categories}
-        isEdit={filter}
-        defaultValue={filter?.value}
+        isEdit={metadata}
+        defaultValue={metadata?.value}
         {calendarId}
       />
     {/key}
