@@ -119,6 +119,7 @@
             <!--Filter Overview-->
             <section class="min-w-60 flex-1 border-r pr-6">
               <EventFilterDescriber
+                {locale}
                 filters={filtersInScope}
                 selected={selectedFilterIdentity}
                 onFilterChecked={(f) => (selectedFilterIdentity = f)}

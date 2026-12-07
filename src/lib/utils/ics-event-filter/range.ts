@@ -1,6 +1,5 @@
 import type { ConcreteEventFilter } from '$lib/types/ics-event-filter';
 import { type DateValue } from '@internationalized/date';
-import { endOfDay, startOfDay } from 'date-fns';
 import { eventRange, hasOverlap, toEpochMs } from './helpers';
 
 export function dateRangeFilter(
@@ -10,17 +9,18 @@ export function dateRangeFilter(
   if (!startTime && !endTime) {
     return;
   }
+  const start = startTime ? toEpochMs(startTime) : undefined;
+  const end = endTime ? toEpochMs(endTime) : undefined;
   return {
     type: 'range',
     scope: { kind: 'all' },
-    start: startTime,
-    end: endTime,
+    start,
+    end,
     filterFunc: (ev) => {
-      const start = startTime
-        ? startOfDay(toEpochMs(startTime)).getTime()
-        : -Infinity;
-      const end = endTime ? endOfDay(toEpochMs(endTime)).getTime() : Infinity;
-      return hasOverlap({ start, end }, eventRange(ev));
+      return hasOverlap(
+        { start: start ?? -Infinity, end: end ?? Infinity },
+        eventRange(ev),
+      );
     },
   };
 }

@@ -5,15 +5,17 @@
   import type {
     EventFilter,
     EventFilterIndentity,
-    EventFilterMetadata,
   } from '$lib/types/ics-event-filter';
+  import type { SupportedLocale } from '$lib/types/locale';
   import { getFilterIdentify, isSameFilter } from '$lib/utils/ics-event-filter';
 
   let {
+    locale,
     filters = [],
     selected,
     onFilterChecked,
   }: {
+    locale: SupportedLocale;
     filters: EventFilter[];
     selected?: EventFilterIndentity;
     onFilterChecked?: (filter: EventFilterIndentity) => void;
@@ -44,28 +46,30 @@
   }
 
   function describeFilter(
-    filter: EventFilterMetadata,
+    filter: EventFilter,
   ): ReturnType<typeof parseTemplate> {
     return parseTemplate(getFilterDescriptionTemplate(filter));
   }
 
-  function getFilterDescriptionTemplate(filter: EventFilterMetadata) {
+  function getFilterDescriptionTemplate(filter: EventFilter) {
+    const stringifyTimestamp = (ts: number) =>
+      new Date(ts).toLocaleDateString(locale);
     switch (filter.type) {
       case 'range':
         if (filter.start && filter.end) {
           return $i18n.t('filters.description.range.closed', {
-            start: filter.start,
-            end: filter.end,
+            start: stringifyTimestamp(filter.start),
+            end: stringifyTimestamp(filter.end),
           });
         }
         if (filter.start) {
           return $i18n.t('filters.description.range.after', {
-            value: filter.start,
+            value: stringifyTimestamp(filter.start),
           });
         }
         if (filter.end) {
           return $i18n.t('filters.description.range.before', {
-            value: filter.end,
+            value: stringifyTimestamp(filter.end),
           });
         }
         return 'Undefnied filter';

@@ -7,7 +7,7 @@
     dateRangeFilter,
     newEventFilterScopeAll,
   } from '$lib/utils/ics-event-filter';
-  import type { DateValue } from '@internationalized/date';
+  import { fromDate, getLocalTimeZone } from '@internationalized/date';
   import EditorAction from './EditorAction.svelte';
   import EditorFrame from './EditorFrame.svelte';
   import type { Props } from './props';
@@ -20,12 +20,18 @@
     locale,
     defaultStart,
     defaultEnd,
-  }: Props & { defaultStart?: DateValue; defaultEnd?: DateValue } = $props();
+  }: Props & { defaultStart?: number; defaultEnd?: number } = $props();
 
   // svelte-ignore state_referenced_locally
-  let startDate = $state(defaultStart);
+  let startDate = $state(
+    defaultStart
+      ? fromDate(new Date(defaultStart), getLocalTimeZone())
+      : undefined,
+  );
   // svelte-ignore state_referenced_locally
-  let endDate = $state(defaultEnd);
+  let endDate = $state(
+    defaultEnd ? fromDate(new Date(defaultEnd), getLocalTimeZone()) : undefined,
+  );
 
   let confirmDisableReason = $derived.by<string>(() => {
     if (!startDate && !endDate) {

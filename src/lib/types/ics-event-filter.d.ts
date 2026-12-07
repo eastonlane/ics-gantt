@@ -1,4 +1,3 @@
-import { type DateValue } from '@internationalized/date';
 import type { IcsEvent } from 'ts-ics';
 
 export type EventFilterType =
@@ -38,8 +37,8 @@ export type EventFilterMetadata =
     }
   | {
       type: 'range';
-      start: DateValue | undefined;
-      end: DateValue | undefined;
+      start: number | undefined;
+      end: number | undefined;
     }
   | {
       type: 'recent';
