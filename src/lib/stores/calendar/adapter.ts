@@ -5,8 +5,7 @@ import type {
   StoredCalendar,
   StoredCalendarInput,
 } from '$lib/types/calendar-data';
-import * as uuidTauri from '@marrionesa/plugin-uuid';
-import * as uuidWeb from 'uuid';
+import { newModelId } from '$lib/utils/model-id';
 import * as tauri from './tauri';
 import * as web from './web';
 
@@ -131,19 +130,10 @@ export function readIcsContents(calendar: BaseCalendar): Promise<Uint8Array> {
   }
 }
 
-async function newCalendarId(): Promise<string> {
-  switch (getCurrentEnv()) {
-    case 'tauri':
-      return await uuidTauri.v7();
-    case 'web':
-      return uuidWeb.v7();
-  }
-}
-
 async function ensureCalendarId(
   calendar: StoredCalendarInput,
 ): Promise<StoredCalendar> {
-  const id = calendar.id?.length ? calendar.id : await newCalendarId();
+  const id = calendar.id?.length ? calendar.id : await newModelId();
   return {
     ...calendar,
     id,
