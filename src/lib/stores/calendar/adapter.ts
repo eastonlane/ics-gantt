@@ -4,7 +4,7 @@ import type {
   BaseCalendar,
   StoredCalendar,
   StoredCalendarInput,
-} from '$lib/types/data';
+} from '$lib/types/calendar-data';
 import * as uuidTauri from '@marrionesa/plugin-uuid';
 import * as uuidWeb from 'uuid';
 import * as tauri from './tauri';
