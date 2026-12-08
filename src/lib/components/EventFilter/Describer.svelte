@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Button } from '$lib/components/ui/button';
+  import { Button, buttonVariants } from '$lib/components/ui/button';
   import * as Tooltip from '$lib/components/ui/tooltip';
   import i18n from '$lib/i18n';
   import type {
@@ -13,11 +13,13 @@
   let {
     locale,
     metadataList = [],
+    interactive,
     selected,
     onFilterChecked,
   }: {
     locale: SupportedLocale;
     metadataList: EventFilterMetadataUnion[];
+    interactive?: boolean;
     selected?: EventFilterIndentity;
     onFilterChecked?: (filter: EventFilterIndentity) => void;
   } = $props();
@@ -101,13 +103,16 @@
   isSelected: boolean,
   meta: EventFilterMetadataUnion,
 )}
-  <Button
-    class="min-w-0"
-    variant={isSelected ? 'secondary' : 'ghost'}
-    onclick={() => onFilterChecked?.(meta)}
-  >
-    {@render renderTemplate(describeFilter(meta))}
-  </Button>
+  {@const variant = isSelected ? 'secondary' : 'ghost'}
+  {#if interactive}
+    <Button class="min-w-0" {variant} onclick={() => onFilterChecked?.(meta)}>
+      {@render renderTemplate(describeFilter(meta))}
+    </Button>
+  {:else}
+    <span class={'pointer-events-none min-w-0' + buttonVariants({ variant })}>
+      {@render renderTemplate(describeFilter(meta))}
+    </span>
+  {/if}
 {/snippet}
 
 <div class="flex flex-col items-start">
