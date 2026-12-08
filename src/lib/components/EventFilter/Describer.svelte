@@ -7,6 +7,7 @@
     EventFilterMetadataUnion,
   } from '$lib/types/ics-event-filter';
   import type { SupportedLocale } from '$lib/types/locale';
+  import { parseTemplate } from '$lib/utils/i18n-template';
   import { getFilterIdentity, isSameFilter } from '$lib/utils/ics-event-filter';
 
   let {
@@ -20,30 +21,6 @@
     selected?: EventFilterIndentity;
     onFilterChecked?: (filter: EventFilterIndentity) => void;
   } = $props();
-
-  function parseTemplate(template: string) {
-    const parts: Array<string | { tag: string; content: string }> = [];
-    const regex = /<(\w+)>(.*?)<\/\1>/g;
-    let lastIndex = 0;
-    let match;
-
-    while ((match = regex.exec(template)) !== null) {
-      if (match.index > lastIndex) {
-        parts.push(template.slice(lastIndex, match.index));
-      }
-      parts.push({
-        tag: match[1],
-        content: match[2],
-      });
-      lastIndex = match.index + match[0].length;
-    }
-
-    if (lastIndex < template.length) {
-      parts.push(template.slice(lastIndex));
-    }
-
-    return parts;
-  }
 
   function describeFilter(
     filter: EventFilterMetadataUnion,
