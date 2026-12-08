@@ -177,28 +177,32 @@
       defaultEnd={filter?.end}
     />
   {:else if selectedFilterIdentity?.type === 'whitelist'}
-    {@const filter = findFilterSafely(
-      getFilterIdentity(selectedFilterIdentity.type, calendarId),
-    )}
-    <CategoriesWhiteFilterComp
-      onsubmit={doUpsertFilter}
-      onremove={doRemoveFilter}
-      {categories}
-      isEdit={filter}
-      defaultValue={filter?.value}
-      {calendarId}
-    />
+    {#key calendarId}
+      {@const filter = findFilterSafely(
+        getFilterIdentity(selectedFilterIdentity.type, calendarId),
+      )}
+      <CategoriesWhiteFilterComp
+        onsubmit={doUpsertFilter}
+        onremove={doRemoveFilter}
+        {categories}
+        isEdit={filter}
+        defaultValue={filter?.value}
+        {calendarId}
+      />
+    {/key}
   {:else if selectedFilterIdentity?.type === 'blacklist'}
-    {@const filter = findFilterSafely(
-      getFilterIdentity(selectedFilterIdentity.type, calendarId),
-    )}
-    <CategoriesBlackFilterComp
-      onsubmit={doUpsertFilter}
-      onremove={doRemoveFilter}
-      {categories}
-      isEdit={filter}
-      defaultValue={filter?.value}
-      {calendarId}
-    />
+    {#key calendarId}
+      {@const filter = findFilterSafely(
+        getFilterIdentity(selectedFilterIdentity.type, calendarId),
+      )}
+      <CategoriesBlackFilterComp
+        onsubmit={doUpsertFilter}
+        onremove={doRemoveFilter}
+        {categories}
+        isEdit={filter}
+        defaultValue={filter?.value}
+        {calendarId}
+      />
+    {/key}
   {/if}
 </div>
