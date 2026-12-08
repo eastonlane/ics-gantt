@@ -48,7 +48,7 @@
     return item;
   });
   let icsCalendar = $derived(appCalendar?.icsCalendar);
-  let calendarId = $derived(appCalendar?.name);
+  let calendarId = $derived(appCalendar?.id);
   let icsEvents = $derived(
     (icsCalendar?.events ?? []).filter((x) =>
       x.end ? x.end >= x.start : true,
