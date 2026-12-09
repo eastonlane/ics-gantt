@@ -98,6 +98,55 @@ const zhCN = {
     },
   },
 
+  filterPreset: {
+    save: {
+      'trigger.label': '保存筛选方案',
+      name: {
+        label: '名称',
+        description: '该筛选方案的名称',
+      },
+      targetCalendarId: {
+        description: '该筛选方案仅对日历 {{value, bold}} 生效。',
+      },
+      confirm: {
+        label: '确认',
+        loading: '正在保存筛选方案',
+        success: '筛选方案已保存',
+      },
+      close: {
+        label: '关闭',
+      },
+      error: {
+        nameUsed: '该名称已被使用，请选择其他名称。',
+        noFilters: '没有任何过滤条件！',
+      },
+    },
+    apply: {
+      'trigger.label': '应用筛选方案',
+      describer: {
+        tittle: '预览筛选方案',
+        empty: '选择一个筛选方案以在此预览',
+      },
+      preset: {
+        label: '筛选方案',
+        description: '选择需要应用的筛选方案',
+        empty: '没有可用的筛选方案',
+      },
+      confirm: {
+        label: '确认',
+      },
+      close: {
+        label: '关闭',
+      },
+    },
+  },
+
+  composed: {
+    filterDescriberCard: {
+      tittle: '预览事件筛选条件',
+    },
+  },
+
   calendar: {
     heading: '日历',
     copyUrl: '复制网址',

@@ -101,6 +101,56 @@ const en = {
     },
   },
 
+  filterPreset: {
+    save: {
+      'trigger.label': 'Save Preset',
+      name: {
+        label: 'Name',
+        description: 'Name for this filter preset',
+      },
+      targetCalendarId: {
+        description:
+          'This preset is applicable only to calendar {{value, bold}}.',
+      },
+      confirm: {
+        label: 'Confirm',
+        loading: 'Saving preset',
+        success: 'Preset is saved successfully',
+      },
+      close: {
+        label: 'Close',
+      },
+      error: {
+        nameUsed: 'This name is used, please concider another one.',
+        noFilters: 'No filters to save!',
+      },
+    },
+    apply: {
+      'trigger.label': 'Apply Preset',
+      describer: {
+        tittle: 'Filter Preset Preview',
+        empty: 'Select a preset to preview its fitlers.',
+      },
+      preset: {
+        label: 'Preset to apply',
+        description: 'Select a preset and apply its filters.',
+        empty: 'No available event filter preset.',
+      },
+      confirm: {
+        label: 'Confirm',
+      },
+      close: {
+        label: 'Close',
+      },
+    },
+  },
+
+  composed: {
+    filterDescriberCard: {
+      tittle: 'Event Filters Preview',
+    },
+  },
+
   calendar: {
     heading: 'Calendars',
     copyUrl: 'Copy URL',

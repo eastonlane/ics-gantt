@@ -3,8 +3,13 @@
     EventFilterDescriber,
     EventFilterEditor,
   } from '$lib/components/EventFilter';
+  import {
+    EventFilterPresetApplyDialog,
+    EventFilterPresetSaveDialog,
+  } from '$lib/components/filter-preset';
   import { CalendarPageSidebar } from '$lib/components/sidebar';
   import SVARGanttChart from '$lib/components/svar-gantt/SVARGanttChart.svelte';
+  import * as ButtonGroup from '$lib/components/ui/button-group';
   import Button from '$lib/components/ui/button/button.svelte';
   import * as Card from '$lib/components/ui/card';
   import { appStateKey } from '$lib/const';
@@ -13,11 +18,13 @@
   import { appCalendarState } from '$lib/states/calendar';
   import { sidebarContent } from '$lib/states/sidebar';
   import type { AppIcsCalendar } from '$lib/types/calendar-data';
+  import type { EventFilterPreset } from '$lib/types/filter-data';
   import type {
     EventFilter,
     EventFilterIndentity,
   } from '$lib/types/ics-event-filter';
   import {
+    buildEventFilterFromMetadataList,
     dateRangeFilter,
     isFilterApplicable,
     isSameFilter,
@@ -31,6 +38,8 @@
   let appState = getContext<ReturnType<typeof createAppState>>(appStateKey);
   let locale = $derived(appState.locale);
 
+  let isApplyingEvnetFilterPreset = $state(false);
+  let isSavingEventFilterPreset = $state(false);
   let isEventFilterCardCollapsed = $state(false);
 
   onMount(() => {
@@ -99,6 +108,10 @@
       today(getLocalTimeZone()).add({ days: 8 }),
     )!;
   }
+
+  async function applyFilter(preset: EventFilterPreset) {
+    filters = buildEventFilterFromMetadataList(preset.filters);
+  }
 </script>
 
 {#snippet sidebar()}
@@ -121,14 +134,44 @@
           <Card.Title class="min-w-0 flex-1">
             {$i18n.t('filters.workspace.tittle')}
           </Card.Title>
-          <Card.Action>
-            <Button
-              disabled={!filtersInScope?.length}
-              onclick={() => (filters = [])}
-            >
-              {$i18n.t('filters.resetFilters')}
-            </Button>
-          </Card.Action>
+          <div class="flex flex-row-reverse gap-2">
+            <Card.Action>
+              <Button
+                disabled={!filtersInScope?.length}
+                onclick={() => (filters = [])}
+              >
+                {$i18n.t('filters.resetFilters')}
+              </Button>
+            </Card.Action>
+
+            <!-- Filter Preset -->
+            <Card.Action>
+              <ButtonGroup.Root>
+                <Button
+                  disabled={!filtersInScope?.length}
+                  onclick={() => (isSavingEventFilterPreset = true)}
+                >
+                  {$i18n.t('filterPreset.save.trigger.label')}
+                </Button>
+                <EventFilterPresetSaveDialog
+                  {locale}
+                  bind:open={isSavingEventFilterPreset}
+                  metadataList={filtersInScopeMetadataList}
+                />
+                <Button
+                  onclick={async () => (isApplyingEvnetFilterPreset = true)}
+                >
+                  {$i18n.t('filterPreset.apply.trigger.label')}
+                </Button>
+                <EventFilterPresetApplyDialog
+                  {locale}
+                  {calendarId}
+                  bind:open={isApplyingEvnetFilterPreset}
+                  onconfirm={applyFilter}
+                />
+              </ButtonGroup.Root>
+            </Card.Action>
+          </div>
 
           <Button
             variant="ghost"
