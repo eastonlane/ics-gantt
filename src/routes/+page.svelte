@@ -12,7 +12,7 @@
   import type { createAppState } from '$lib/state.svelte';
   import { appCalendarState } from '$lib/states/calendar';
   import { sidebarContent } from '$lib/states/sidebar';
-  import type { AppIcsCalendar } from '$lib/types/data';
+  import type { AppIcsCalendar } from '$lib/types/calendar-data';
   import type {
     EventFilter,
     EventFilterIndentity,

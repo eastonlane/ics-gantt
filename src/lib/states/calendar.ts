@@ -1,5 +1,5 @@
 import { CalendarStore } from '$lib/stores';
-import type { AppIcsCalendar, StoredCalendar } from '$lib/types/data';
+import type { AppIcsCalendar, StoredCalendar } from '$lib/types/calendar-data';
 import { writable } from 'svelte/store';
 import { convertIcsCalendar } from 'ts-ics';
 
