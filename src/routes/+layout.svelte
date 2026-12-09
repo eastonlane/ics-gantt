@@ -8,26 +8,29 @@
   import { appStateKey, langKey } from '$lib/const';
   import i18n, { i18next } from '$lib/i18n';
   import { createAppState } from '$lib/state.svelte';
-  import { initCalendarState, storedCalendarState } from '$lib/states/calendar';
+  import { initCalendarState } from '$lib/states/calendar';
   import { sidebarContent } from '$lib/states/sidebar';
-  import { CalendarStore } from '$lib/stores';
   import type { SupportedLocale } from '$lib/types/locale';
+  import {
+    rebuildCalendarData,
+    rebuildFilterPresetData,
+  } from '$lib/data';
   import MoonIcon from '@lucide/svelte/icons/moon';
   import SunIcon from '@lucide/svelte/icons/sun';
   import { ModeWatcher, resetMode, setMode } from 'mode-watcher';
-  import { setContext } from 'svelte';
+  import { onMount, setContext } from 'svelte';
   import './layout.css';
 
   let { children } = $props();
 
-  initCalendarState();
-  CalendarStore.loadStoredCalendars()
-    .then((x) => {
-      storedCalendarState.set(x);
-    })
-    .catch((error) => {
-      console.error($i18n.t('loadCalendarsError'), error);
-    });
+  onMount(() => {
+    initCalendarState();
+    Promise.all([rebuildCalendarData(), rebuildFilterPresetData()]).catch(
+      (error) => {
+        console.error($i18n.t('loadCalendarsError'), error);
+      },
+    );
+  });
 
   const appState = createAppState();
 
