@@ -8,11 +8,11 @@ import { eventRange, hasOverlap, toEpochMs } from './helpers';
 export function buildDateRangeFilter(
   metadata: RangeEventFilterMetadata,
 ): IEventFilter<'range'> {
-  const start = metadata.start ?? -Infinity;
-  const end = metadata.end ?? Infinity;
   return {
     metadata,
     filterFunc: (ev) => {
+      const start = metadata.start ?? -Infinity;
+      const end = metadata.end ?? Infinity;
       return hasOverlap({ start, end }, eventRange(ev));
     },
   };
@@ -28,7 +28,7 @@ export function dateRangeFilter(
   return buildDateRangeFilter({
     type: 'range',
     scope: { kind: 'all' },
-    start: startTime ? toEpochMs(startTime) : -Infinity,
-    end: endTime ? toEpochMs(endTime) : Infinity,
+    start: startTime && toEpochMs(startTime),
+    end: endTime && toEpochMs(endTime),
   });
 }
