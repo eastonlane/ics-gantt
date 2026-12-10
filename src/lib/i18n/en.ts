@@ -25,7 +25,7 @@ const en = {
     editor: {
       range: {
         description:
-          'Filters events in one of these three modes: after a date, before a date, or a range between two dates.',
+          'Filters events that match one of these three conditions: after a date, before a date, or last between two dates.',
         startDate: {
           label: 'Select Start Date',
           description: 'Unset it to filter from the beginning',

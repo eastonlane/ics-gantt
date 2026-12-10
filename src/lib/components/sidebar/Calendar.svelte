@@ -105,7 +105,6 @@
         //TODO toast an error
         return;
       }
-      console.log('set iswriting to true');
       await new Promise((x) => setTimeout(x, 3000)).then(() =>
         CalendarStore.addStoredCalendar({
           type: 'url',
