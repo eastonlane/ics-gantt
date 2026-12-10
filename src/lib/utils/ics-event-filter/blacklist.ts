@@ -22,7 +22,7 @@ export function categoriesBlackFilter(
 ): IEventFilter<'blacklist'> {
   return buildCategoriesBlackFilter({
     type: 'blacklist',
-    scope: { kind: 'single', calendarId },
+    scope: { kind: 'calendarSingle', calendarId },
     value: [...blackList],
   });
 }

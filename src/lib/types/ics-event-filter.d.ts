@@ -4,7 +4,7 @@ export type EventFilterType =
   'duration' | 'recent' | 'range' | 'whitelist' | 'blacklist';
 
 export type EventFilterScopeType =
-  EventFilterScopeAll | EventFilterScopeCalendar;
+  EventFilterScopeAll | EventFilterScopeSingleCalendar;
 
 export type EventFilterScopeAll = { kind: 'all' };
 
@@ -15,8 +15,8 @@ export type EventFilterIndentity = {
 
 export type CalendarIdType = string;
 
-export type EventFilterScopeCalendar = {
-  kind: 'single';
+export type EventFilterScopeSingleCalendar = {
+  kind: 'calendarSingle';
   calendarId: CalendarIdType;
 };
 
@@ -38,12 +38,12 @@ export interface RecentEventFilterMetadata {
 }
 export interface WhitelistEventFilterMetadata {
   type: 'whitelist';
-  scope: EventFilterScopeCalendar;
+  scope: EventFilterScopeSingleCalendar;
   value: string[];
 }
 export interface BlacklistEventFilterMetadata {
   type: 'blacklist';
-  scope: EventFilterScopeCalendar;
+  scope: EventFilterScopeSingleCalendar;
   value: string[];
 }
 

@@ -1,7 +1,7 @@
 import type {
   CalendarIdType,
   EventFilterScopeAll,
-  EventFilterScopeCalendar,
+  EventFilterScopeSingleCalendar,
 } from '$lib/types/ics-event-filter';
 
 export function newEventFilterScopeAll(): EventFilterScopeAll {
@@ -12,9 +12,9 @@ export function newEventFilterScopeAll(): EventFilterScopeAll {
 
 export function newEventFilterScopeSingle(
   calendarId: CalendarIdType,
-): EventFilterScopeCalendar {
+): EventFilterScopeSingleCalendar {
   return {
-    kind: 'single',
+    kind: 'calendarSingle',
     calendarId,
   };
 }

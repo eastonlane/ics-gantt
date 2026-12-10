@@ -15,7 +15,7 @@ export function getFilterIdentity({
 }: EventFilterMetadataUnion): string {
   const arr: string[] = [type, scope.kind];
   switch (scope.kind) {
-    case 'single':
+    case 'calendarSingle':
       arr.push(scope.calendarId);
       break;
   }
@@ -32,7 +32,7 @@ export function isFilterApplicable({
   switch (filter.metadata.scope.kind) {
     case 'all':
       return true;
-    case 'single':
+    case 'calendarSingle':
       if (!calendarId) return false;
       return filter.metadata.scope.calendarId === calendarId;
   }
@@ -48,8 +48,8 @@ export function isSameFilter(
   switch (a.scope.kind) {
     case 'all':
       return true;
-    case 'single':
-      if (b.scope.kind !== 'single') {
+    case 'calendarSingle':
+      if (b.scope.kind !== 'calendarSingle') {
         return false;
       }
       return a.scope.calendarId === b.scope.calendarId;

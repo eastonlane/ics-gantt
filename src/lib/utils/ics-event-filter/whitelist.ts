@@ -21,7 +21,7 @@ export function categoriesWhiteFilter(
 ): IEventFilter<'whitelist'> {
   return buildCategoriesWhiteFilter({
     type: 'whitelist',
-    scope: { kind: 'single', calendarId },
+    scope: { kind: 'calendarSingle', calendarId },
     value: [...whiteList],
   });
 }
