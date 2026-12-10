@@ -10,7 +10,7 @@ const STORE_FILE_NAME: &str = "calendars.json";
 const STORE_ICS_FILE_MANAGE_DIR_NAME: &str = "calendars";
 
 #[derive(Debug, Clone)]
-pub struct CalendarStore {
+pub(crate) struct CalendarStore {
     data_path_root: PathBuf,
 }
 
@@ -89,10 +89,6 @@ impl CalendarStore {
             .collect();
         self.write(&calendars)?;
         Ok(calendars)
-    }
-
-    pub fn data_path_root(&self) -> &Path {
-        &self.data_path_root
     }
 
     pub fn save_ics(&self, file_name: &str, contents: &[u8]) -> Result<String, StoreError> {

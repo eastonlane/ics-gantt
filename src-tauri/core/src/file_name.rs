@@ -1,4 +1,4 @@
-pub fn safe_filename(name: &str) -> String {
+pub(crate) fn safe_filename(name: &str) -> String {
     let sanitized: String = name
         .chars()
         .map(|character| match character {

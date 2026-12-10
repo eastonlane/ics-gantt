@@ -2,7 +2,7 @@ use tauri::Manager;
 
 const DATA_DIR_NAME: &str = "data";
 
-pub use ics_gantt_core::{model, service, store};
+pub use ics_gantt_core::{model, service};
 
 fn service(app: &tauri::AppHandle) -> Result<service::CalendarService, String> {
     let app_data_root = app
