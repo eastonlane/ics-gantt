@@ -12,7 +12,7 @@ pub struct CalendarService {
 }
 
 impl CalendarService {
-    pub fn new(data_directory: impl Into<PathBuf>) -> Self {
+    fn new(data_directory: impl Into<PathBuf>) -> Self {
         Self {
             store: CalendarStore::new(data_directory),
         }
@@ -32,13 +32,13 @@ impl CalendarService {
 
     pub async fn add_calendar(
         &self,
-        calendar: CalendarType,
+        mut calendar: CalendarType,
     ) -> Result<Vec<CalendarType>, ServiceError> {
         let current_time = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map_err(ServiceError::Clock)?
             .as_millis() as i64;
-        let mut calendar = CalendarType::ensure_id(calendar);
+        calendar.ensure_id();
         *calendar.created_mut() = current_time;
         let calendar = match calendar {
             CalendarType::Url(mut url_calendar) => {

@@ -1,5 +1,5 @@
 mod calendar_store;
 mod error;
 
-pub use calendar_store::CalendarStore;
-pub use error::StoreError;
+pub(crate) use calendar_store::CalendarStore;
+pub(crate) use error::StoreError;

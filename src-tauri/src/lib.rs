@@ -2,9 +2,9 @@ use tauri::Manager;
 
 const DATA_DIR_NAME: &str = "data";
 
-pub use ics_gantt_core::{model, service, store};
+pub use ics_gantt_core::{model, service};
 
-fn service(app: &tauri::AppHandle) -> Result<service::CalendarService, String> {
+fn calendar_service(app: &tauri::AppHandle) -> Result<service::CalendarService, String> {
     let app_data_root = app
         .path()
         .app_data_dir()
@@ -23,12 +23,14 @@ fn data_directory(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> 
 
 #[tauri::command]
 fn reset_store(app: tauri::AppHandle) -> Result<(), String> {
-    service(&app)?.reset().map_err(|error| error.to_string())
+    calendar_service(&app)?
+        .reset()
+        .map_err(|error| error.to_string())
 }
 
 #[tauri::command]
 fn list_calendars(app: tauri::AppHandle) -> Result<Vec<model::CalendarType>, String> {
-    service(&app)?
+    calendar_service(&app)?
         .calendars()
         .map_err(|error| error.to_string())
 }
@@ -38,7 +40,7 @@ async fn add_calendar(
     app: tauri::AppHandle,
     calendar: model::CalendarType,
 ) -> Result<Vec<model::CalendarType>, String> {
-    service(&app)?
+    calendar_service(&app)?
         .add_calendar(calendar)
         .await
         .map_err(|error| error.to_string())
@@ -46,7 +48,7 @@ async fn add_calendar(
 
 #[tauri::command]
 async fn sync_calendar(app: tauri::AppHandle, id: String) -> Result<Vec<u8>, String> {
-    service(&app)?
+    calendar_service(&app)?
         .sync_calendar(id)
         .await
         .map_err(|error| error.to_string())
@@ -58,28 +60,28 @@ fn update_calendar(
     id: String,
     calendar: model::CalendarType,
 ) -> Result<Vec<model::CalendarType>, String> {
-    service(&app)?
+    calendar_service(&app)?
         .update_calendar(&id, &calendar)
         .map_err(|error| error.to_string())
 }
 
 #[tauri::command]
 fn remove_calendar(app: tauri::AppHandle, id: String) -> Result<Vec<model::CalendarType>, String> {
-    service(&app)?
+    calendar_service(&app)?
         .remove_calendar(&id)
         .map_err(|error| error.to_string())
 }
 
 #[tauri::command]
 fn save_ics_file(app: tauri::AppHandle, id: String, contents: Vec<u8>) -> Result<String, String> {
-    service(&app)?
+    calendar_service(&app)?
         .save_ics(&id, &contents)
         .map_err(|error| error.to_string())
 }
 
 #[tauri::command]
 fn read_ics_file(app: tauri::AppHandle, path: String) -> Result<Vec<u8>, String> {
-    service(&app)?
+    calendar_service(&app)?
         .read_ics(&path)
         .map_err(|error| error.to_string())
 }
