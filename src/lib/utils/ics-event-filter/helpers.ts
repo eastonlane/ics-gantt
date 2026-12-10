@@ -3,16 +3,20 @@ import type {
   DateNumberRange,
   EventFilter,
   EventFilterIndentity,
+  EventFilterMetadataUnion,
 } from '$lib/types/ics-event-filter';
 import type { DateValue } from '@internationalized/date';
 import { endOfDay, startOfDay } from 'date-fns';
 import type { IcsEvent } from 'ts-ics';
 
-export function getFilterIdentify(filter: EventFilter): string {
-  const arr: string[] = [filter.type, filter.scope.kind];
-  switch (filter.scope.kind) {
+export function getFilterIdentity({
+  type,
+  scope,
+}: EventFilterMetadataUnion): string {
+  const arr: string[] = [type, scope.kind];
+  switch (scope.kind) {
     case 'single':
-      arr.push(filter.scope.calendarId);
+      arr.push(scope.calendarId);
       break;
   }
   return arr.join('');
@@ -25,12 +29,12 @@ export function isFilterApplicable({
   filter: EventFilter;
   calendarId?: CalendarIdType;
 }): boolean {
-  switch (filter.scope.kind) {
+  switch (filter.metadata.scope.kind) {
     case 'all':
       return true;
     case 'single':
       if (!calendarId) return false;
-      return filter.scope.calendarId === calendarId;
+      return filter.metadata.scope.calendarId === calendarId;
   }
 }
 

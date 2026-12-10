@@ -24,7 +24,6 @@
   } from '$lib/utils/ics-event-filter';
   import { getLocalTimeZone, today } from '@internationalized/date';
   import { mode } from 'mode-watcher';
-
   import { getContext, onMount } from 'svelte';
 
   let appState = getContext<ReturnType<typeof createAppState>>(appStateKey);
@@ -48,7 +47,7 @@
     return item;
   });
   let icsCalendar = $derived(appCalendar?.icsCalendar);
-  let calendarId = $derived(appCalendar?.name);
+  let calendarId = $derived(appCalendar?.id);
   let icsEvents = $derived(
     (icsCalendar?.events ?? []).filter((x) =>
       x.end ? x.end >= x.start : true,
@@ -77,11 +76,17 @@
   let filtersInScope = $derived(
     filters.filter((filter) => isFilterApplicable({ filter, calendarId })),
   );
+  let filtersInScopeMetadataList = $derived(
+    filtersInScope.map((x) => x.metadata),
+  );
   function upsertFilter(f: EventFilter) {
-    filters = [...filters.filter((x) => !isSameFilter(x, f)), f];
+    filters = [
+      ...filters.filter((x) => !isSameFilter(x.metadata, f.metadata)),
+      f,
+    ];
   }
   function removeFilter(f: EventFilterIndentity) {
-    filters = filters.filter((x) => !isSameFilter(x, f));
+    filters = filters.filter((x) => !isSameFilter(x.metadata, f));
   }
 
   function defaultDateRangeFilter(): EventFilter {
@@ -119,7 +124,8 @@
             <!--Filter Overview-->
             <section class="min-w-60 flex-1 border-r pr-6">
               <EventFilterDescriber
-                filters={filtersInScope}
+                {locale}
+                metadataList={filtersInScopeMetadataList}
                 selected={selectedFilterIdentity}
                 onFilterChecked={(f) => (selectedFilterIdentity = f)}
               />

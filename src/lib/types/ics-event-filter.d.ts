@@ -1,58 +1,73 @@
-import { type DateValue } from '@internationalized/date';
 import type { IcsEvent } from 'ts-ics';
 
 export type EventFilterType =
   'duration' | 'recent' | 'range' | 'whitelist' | 'blacklist';
 
-type ConcreteEventFilter<T extends EventFilterType> = Extract<
-  EventFilter,
-  { type: T }
->;
-
-export type EventFilter = EventFilterIndentity & {
-  filterFunc: EventFilterFunc;
-} & EventFilterMetadata;
-
-export type EventFilterFunc = (date: IcsEvent) => boolean;
-
-export interface EventFilterIndentity {
-  type: EventFilterType;
-  scope: EventFilterScopeType;
-}
-
-export type EventFilterScopeType = EventFilterScopeAll | EventFilterScopeSingle;
+export type EventFilterScopeType =
+  EventFilterScopeAll | EventFilterScopeCalendar;
 
 export type EventFilterScopeAll = { kind: 'all' };
 
+export type EventFilterIndentity = {
+  type: EventFilterType;
+  scope: EventFilterScopeType;
+};
+
 export type CalendarIdType = string;
 
-export type EventFilterScopeSingle = {
+export type EventFilterScopeCalendar = {
   kind: 'single';
   calendarId: CalendarIdType;
 };
 
-export type EventFilterMetadata =
-  | {
-      type: 'duration';
-      value: number;
-    }
-  | {
-      type: 'range';
-      start: DateValue | undefined;
-      end: DateValue | undefined;
-    }
-  | {
-      type: 'recent';
-      value: number;
-    }
-  | {
-      type: 'whitelist';
-      value: string[];
-    }
-  | {
-      type: 'blacklist';
-      value: string[];
-    };
+export interface DurationEventFilterMetadata {
+  type: 'duration';
+  scope: EventFilterScopeAll;
+  value: number;
+}
+export interface RangeEventFilterMetadata {
+  type: 'range';
+  scope: EventFilterScopeAll;
+  start: number | undefined;
+  end: number | undefined;
+}
+export interface RecentEventFilterMetadata {
+  type: 'recent';
+  scope: EventFilterScopeAll;
+  value: number;
+}
+export interface WhitelistEventFilterMetadata {
+  type: 'whitelist';
+  scope: EventFilterScopeCalendar;
+  value: string[];
+}
+export interface BlacklistEventFilterMetadata {
+  type: 'blacklist';
+  scope: EventFilterScopeCalendar;
+  value: string[];
+}
+
+type EventFilterMetadataUnion =
+  | DurationEventFilterMetadata
+  | RangeEventFilterMetadata
+  | RecentEventFilterMetadata
+  | WhitelistEventFilterMetadata
+  | BlacklistEventFilterMetadata;
+export type IEventFilterMetadata<TType extends EventFilterType> = Extract<
+  EventFilterMetadataUnion,
+  { type: TType }
+>;
+
+export type EventFilterFunc = (date: IcsEvent) => boolean;
+
+export type IEventFilter<TType extends EventFilterType> = {
+  metadata: IEventFilterMetadata<TType>;
+  filterFunc: EventFilterFunc;
+};
+export type EventFilter = {
+  metadata: EventFilterMetadataUnion;
+  filterFunc: EventFilterFunc;
+};
 
 export interface DateNumberRange {
   start: number; //Inclusive

@@ -1,19 +1,28 @@
 import { DAY } from '$lib/const.time';
 import type {
-  ConcreteEventFilter,
+  DurationEventFilterMetadata,
   EventFilterFunc,
+  IEventFilter,
 } from '$lib/types/ics-event-filter';
 import { eventRange } from './helpers';
 
+export function buildDayDurationFilter(
+  metadata: DurationEventFilterMetadata,
+): IEventFilter<'duration'> {
+  return {
+    metadata,
+    filterFunc: durationFilter(metadata.value * DAY),
+  };
+}
+
 export function dayDurationFilter(
   maxDurationInDay: number,
-): ConcreteEventFilter<'duration'> {
-  return {
+): IEventFilter<'duration'> {
+  return buildDayDurationFilter({
     type: 'duration',
     scope: { kind: 'all' },
     value: maxDurationInDay,
-    filterFunc: durationFilter(maxDurationInDay * DAY),
-  };
+  });
 }
 
 function durationFilter(maxDurationMs: number): EventFilterFunc {

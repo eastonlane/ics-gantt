@@ -1,20 +1,27 @@
 import type {
   CalendarIdType,
-  ConcreteEventFilter,
+  IEventFilter,
+  WhitelistEventFilterMetadata,
 } from '$lib/types/ics-event-filter';
 
+export function buildCategoriesWhiteFilter(
+  metadata: WhitelistEventFilterMetadata,
+): IEventFilter<'whitelist'> {
+  return {
+    metadata,
+    filterFunc: (ev) =>
+      ev.categories
+        ? ev.categories.some((x) => metadata.value.some((y) => y === x))
+        : false,
+  };
+}
 export function categoriesWhiteFilter(
   whiteList: string[] = [],
   calendarId: CalendarIdType,
-): ConcreteEventFilter<'whitelist'> {
-  const value = [...whiteList];
-  return {
+): IEventFilter<'whitelist'> {
+  return buildCategoriesWhiteFilter({
     type: 'whitelist',
     scope: { kind: 'single', calendarId },
-    value,
-    filterFunc: (ev) =>
-      ev.categories
-        ? ev.categories.some((x) => value.some((y) => y === x))
-        : false,
-  };
+    value: [...whiteList],
+  });
 }
