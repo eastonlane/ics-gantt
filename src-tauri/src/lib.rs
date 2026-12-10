@@ -1,8 +1,21 @@
+use ics_gantt_core::model::EventFilterPreset;
 use tauri::Manager;
 
 const DATA_DIR_NAME: &str = "data";
 
 pub use ics_gantt_core::{model, service};
+
+fn event_filter_preset_service(
+    app: &tauri::AppHandle,
+) -> Result<service::EventFilterPresetService, String> {
+    let app_data_root = app
+        .path()
+        .app_data_dir()
+        .map_err(|error| error.to_string())?;
+    Ok(service::EventFilterPresetService::from_app_data_root(
+        &app_data_root.join(DATA_DIR_NAME),
+    ))
+}
 
 fn calendar_service(app: &tauri::AppHandle) -> Result<service::CalendarService, String> {
     let app_data_root = app
@@ -22,7 +35,7 @@ fn data_directory(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> 
 }
 
 #[tauri::command]
-fn reset_store(app: tauri::AppHandle) -> Result<(), String> {
+fn reset_calendar_data(app: tauri::AppHandle) -> Result<(), String> {
     calendar_service(&app)?
         .reset()
         .map_err(|error| error.to_string())
@@ -87,6 +100,51 @@ fn read_ics_file(app: tauri::AppHandle, path: String) -> Result<Vec<u8>, String>
 }
 
 #[tauri::command]
+fn reset_event_filter_preset_data(app: tauri::AppHandle) -> Result<(), String> {
+    calendar_service(&app)?
+        .reset()
+        .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+fn read_event_filter_preset(app: tauri::AppHandle) -> Result<Vec<EventFilterPreset>, String> {
+    event_filter_preset_service(&app)?
+        .read()
+        .map_err(|err| err.to_string())
+}
+
+#[tauri::command]
+fn add_event_filter_preset(
+    app: tauri::AppHandle,
+    preset: EventFilterPreset,
+) -> Result<Vec<EventFilterPreset>, String> {
+    event_filter_preset_service(&app)?
+        .add(preset)
+        .map_err(|err| err.to_string())
+}
+
+#[tauri::command]
+fn update_event_filter_preset(
+    app: tauri::AppHandle,
+    id: String,
+    updated: EventFilterPreset,
+) -> Result<Vec<EventFilterPreset>, String> {
+    event_filter_preset_service(&app)?
+        .update(id, updated)
+        .map_err(|err| err.to_string())
+}
+
+#[tauri::command]
+fn remove_event_filter_preset(
+    app: tauri::AppHandle,
+    id: String,
+) -> Result<Vec<EventFilterPreset>, String> {
+    event_filter_preset_service(&app)?
+        .remove(id)
+        .map_err(|err| err.to_string())
+}
+
+#[tauri::command]
 fn get_data_directory(app: tauri::AppHandle) -> Result<String, String> {
     Ok(data_directory(&app)?.to_string_lossy().into_owned())
 }
@@ -97,7 +155,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_uuid::init())
         .invoke_handler(tauri::generate_handler![
-            reset_store,
+            reset_calendar_data,
             list_calendars,
             add_calendar,
             sync_calendar,
@@ -105,6 +163,11 @@ pub fn run() {
             remove_calendar,
             save_ics_file,
             read_ics_file,
+            reset_event_filter_preset_data,
+            read_event_filter_preset,
+            add_event_filter_preset,
+            update_event_filter_preset,
+            remove_event_filter_preset,
             get_data_directory
         ])
         .run(tauri::generate_context!())
