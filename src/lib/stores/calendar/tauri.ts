@@ -7,9 +7,11 @@ export async function resetStore(): Promise<void> {
 
 export function addStoredCalendar(
   calendar: StoredCalendar,
+  content?: number[],
 ): Promise<StoredCalendar[]> {
   return invoke<StoredCalendar[]>('add_calendar', {
     calendar,
+    content,
   });
 }
 

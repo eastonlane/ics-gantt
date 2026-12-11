@@ -10,6 +10,7 @@
   import { createAppState } from '$lib/state.svelte';
   import { initCalendarState } from '$lib/states/calendar';
   import { sidebarContent } from '$lib/states/sidebar';
+  import { CalendarContentStore, CalendarStore } from '$lib/stores';
   import type { SupportedLocale } from '$lib/types/locale';
   import {
     rebuildCalendarData,
@@ -25,6 +26,7 @@
 
   onMount(() => {
     initCalendarState();
+    CalendarContentStore.web.init();
     Promise.all([rebuildCalendarData(), rebuildFilterPresetData()]).catch(
       (error) => {
         console.error($i18n.t('loadCalendarsError'), error);

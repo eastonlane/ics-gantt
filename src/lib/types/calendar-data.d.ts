@@ -1,5 +1,3 @@
-import { type IcsCalendar } from 'ts-ics';
-
 export type CalendarType = 'url' | 'file';
 
 interface Calendar {
@@ -14,13 +12,13 @@ export interface BaseFileCalendar extends Calendar {
 }
 
 export interface AppFileCalendar extends BaseFileCalendar {
-  icsCalendar: IcsCalendar;
   created: Date;
   isVisible?: boolean;
 }
 
 export interface StoredFileCalendar extends BaseFileCalendar {
   created: number;
+  updated: number;
 }
 
 export interface BaseUrlCalendar extends Calendar {
@@ -29,7 +27,6 @@ export interface BaseUrlCalendar extends Calendar {
 }
 
 export interface AppUrlCalendar extends BaseUrlCalendar {
-  icsCalendar: IcsCalendar;
   created: Date;
   lastSync: Date; // UTC
   isVisible?: boolean;
@@ -37,6 +34,7 @@ export interface AppUrlCalendar extends BaseUrlCalendar {
 
 export interface StoredUrlCalendar extends BaseUrlCalendar {
   created: number;
+  updated: number;
   lastSync: number;
 }
 

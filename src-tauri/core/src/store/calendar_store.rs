@@ -69,7 +69,7 @@ impl CalendarStore {
     ) -> Result<Vec<CalendarType>, StoreError> {
         let mut calendars = self.read()?;
         for cal in calendars.iter_mut() {
-            if cal.id() == id {
+            if cal.id().eq(id) {
                 *cal = calendar.clone();
                 *cal.updated_mut() = Self::get_current_timestamp()?;
                 break;
@@ -77,6 +77,30 @@ impl CalendarStore {
         }
         self.write(&calendars)?;
         Ok(calendars)
+    }
+
+    pub fn sync(
+        &self,
+        id: &str,
+        path: String,
+        etag: Option<String>,
+        hash: Option<String>,
+    ) -> Result<(), StoreError> {
+        let mut calendar_list = self.read()?;
+        let calendar = calendar_list.iter_mut().find_map(|c| match c {
+            CalendarType::Url(u) if u.id.eq(id) => Some(u),
+            _ => None,
+        });
+        if let Some(u) = calendar {
+            let now = Self::get_current_timestamp()?;
+            u.path = path;
+            u.etag = etag;
+            u.hash = hash;
+            u.updated = now;
+            u.last_sync = now;
+        };
+        self.write(&calendar_list)?;
+        Ok(())
     }
 
     pub fn remove_calendar(&self, id: &str) -> Result<Vec<CalendarType>, StoreError> {
@@ -153,6 +177,8 @@ mod tests {
             name: name.to_owned(),
             path: format!("/calendar/{name}.ics"),
             url: format!("https://example.com/{name}.ics"),
+            etag: None,
+            hash: None,
             created,
             updated: created,
             last_sync: created,

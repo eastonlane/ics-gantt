@@ -29,12 +29,13 @@ export async function resetStore(): Promise<void> {
  */
 export async function addStoredCalendar(
   input: StoredCalendarInput,
+  content?: number[], // only for file calendar
 ): Promise<StoredCalendar[]> {
   const calendar = await ensureCalendarId(input);
   let result: StoredCalendar[] = [];
   switch (getCurrentEnv()) {
     case 'tauri':
-      result = await tauri.addStoredCalendar(calendar);
+      result = await tauri.addStoredCalendar(calendar, content);
       break;
     case 'web':
       result = web.addStoredCalendar(calendar);
