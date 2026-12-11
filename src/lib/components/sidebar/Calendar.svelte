@@ -7,6 +7,7 @@
   import { Input } from '$lib/components/ui/input';
   import * as Sidebar from '$lib/components/ui/sidebar';
   import * as Tabs from '$lib/components/ui/tabs/';
+  import { rebuildCalendarData } from '$lib/data';
   import { getCurrentEnv } from '$lib/env';
   import i18n from '$lib/i18n';
   import {
@@ -15,7 +16,6 @@
   } from '$lib/states/calendar';
   import { CalendarStore } from '$lib/stores';
   import { copyToClipBoard } from '$lib/utils/clipboard';
-  import { rebuildCalendarData } from '$lib/utils/data';
   import { toastPromiseAsync } from '$lib/utils/toast';
   import { Eye, EyeOff } from '@lucide/svelte';
   import Plus from '@lucide/svelte/icons/plus';
