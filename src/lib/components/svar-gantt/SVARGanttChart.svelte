@@ -89,7 +89,7 @@
       {$i18n.t('chart.today')}
     </Button>
   </div>
-  <div class="min-h-0">
+  <div class="min-h-0 flex-1">
     {#if isDark}
       <WillowDark>
         {@render chart()}
