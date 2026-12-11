@@ -23,11 +23,15 @@
     isSameFilter,
   } from '$lib/utils/ics-event-filter';
   import { getLocalTimeZone, today } from '@internationalized/date';
+  import { ChevronDown, ChevronUp } from '@lucide/svelte';
+  import { cn } from 'cn';
   import { mode } from 'mode-watcher';
   import { getContext, onMount } from 'svelte';
 
   let appState = getContext<ReturnType<typeof createAppState>>(appStateKey);
   let locale = $derived(appState.locale);
+
+  let isEventFilterCardCollapsed = $state(false);
 
   onMount(() => {
     sidebarContent.set(sidebar);
@@ -107,8 +111,13 @@
   {#if calendarId && icsCalendar?.events}
     <div class="flex h-full min-h-0 w-full min-w-0 flex-col gap-3">
       <!--Filter Helpers-->
-      <Card.Root class="h-full max-h-[35vh] pt-0">
-        <Card.Header class="border-b bg-muted px-4 pt-4">
+      <Card.Root
+        class={cn(
+          'justify-between gap-0 py-0',
+          isEventFilterCardCollapsed ? '' : 'h-full max-h-[35vh]',
+        )}
+      >
+        <Card.Header class="relative border-b bg-muted px-4 pt-4">
           <Card.Title>{$i18n.t('filters.workspace.tittle')}</Card.Title>
           <Card.Action>
             <Button
@@ -118,8 +127,34 @@
               {$i18n.t('filters.resetFilters')}
             </Button>
           </Card.Action>
+
+          <Button
+            variant="ghost"
+            size="icon"
+            class={cn(
+              'inline-flex items-center justify-center',
+              'absolute bottom-0 left-1/2 z-10 -translate-x-1/2',
+              'rounded-lg border',
+              'text-muted-foreground shadow-sm',
+              'bg-card hover:bg-card dark:hover:bg-card',
+            )}
+            onclick={() =>
+              (isEventFilterCardCollapsed = !isEventFilterCardCollapsed)}
+          >
+            {#if isEventFilterCardCollapsed}
+              <ChevronDown />
+            {:else}
+              <ChevronUp />
+            {/if}
+          </Button>
         </Card.Header>
-        <Card.Content class="max-h-full overflow-y-auto">
+
+        <Card.Content
+          class={cn(
+            'min-h-0 flex-1 overflow-y-auto p-6',
+            isEventFilterCardCollapsed && 'hidden',
+          )}
+        >
           <div class="flex min-w-0 justify-between">
             <!--Filter Overview-->
             <section class="min-w-60 flex-1 border-r pr-6">
