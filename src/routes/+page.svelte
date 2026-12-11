@@ -12,6 +12,7 @@
   import type { createAppState } from '$lib/state.svelte';
   import { appCalendarState } from '$lib/states/calendar';
   import { sidebarContent } from '$lib/states/sidebar';
+  import { CalendarContentStore } from '$lib/stores';
   import type { AppIcsCalendar } from '$lib/types/calendar-data';
   import type {
     EventFilter,
@@ -25,6 +26,7 @@
   import { getLocalTimeZone, today } from '@internationalized/date';
   import { mode } from 'mode-watcher';
   import { getContext, onMount } from 'svelte';
+  import type { IcsEvent } from 'ts-ics';
 
   let appState = getContext<ReturnType<typeof createAppState>>(appStateKey);
   let locale = $derived(appState.locale);
@@ -46,15 +48,22 @@
     }
     return item;
   });
-  let icsCalendar = $derived(appCalendar?.icsCalendar);
   let calendarId = $derived(appCalendar?.id);
-  let icsEvents = $derived(
-    (icsCalendar?.events ?? []).filter((x) =>
-      x.end ? x.end >= x.start : true,
-    ),
-  );
+  $effect(() => {
+    if (appCalendar?.type === 'url') {
+      CalendarContentStore.readCalendarContent(appCalendar).then(
+        (x) => (icsEvents = x),
+      );
+    }
+  });
+  let icsEvents = $state<IcsEvent[]>([]);
+  // let icsEvents = $derived(
+  //   (icsCalendar?.events ?? []).filter((x) =>
+  //     x.end ? x.end >= x.start : true,
+  //   ),
+  // );
   let events = $derived(
-    icsEvents.filter(
+    icsEvents?.filter(
       (x) =>
         filtersInScope
           .values()
@@ -104,7 +113,7 @@
 <div
   class="box-border flex h-full min-h-0 w-full min-w-0 flex-col gap-4 overflow-hidden px-[2vw] pt-[1vh] pb-6"
 >
-  {#if calendarId && icsCalendar?.events}
+  {#if calendarId && icsEvents?.length}
     <div class="flex h-full min-h-0 w-full min-w-0 flex-col gap-3">
       <!--Filter Helpers-->
       <Card.Root class="h-full max-h-[35vh] pt-0">

@@ -1,10 +1,8 @@
-import { CalendarStore } from '$lib/stores';
 import type { AppIcsCalendar, StoredCalendar } from '$lib/types/calendar-data';
 import { writable } from 'svelte/store';
-import { convertIcsCalendar } from 'ts-ics';
 
 export const storedCalendarState = writable<StoredCalendar[]>([]);
-export const appCalendarState = writable<AppIcsCalendar[]>([]); // TODO: lazy load ics calendar
+export const appCalendarState = writable<AppIcsCalendar[]>([]);
 
 let inited = false;
 export function initCalendarState() {
@@ -12,19 +10,23 @@ export function initCalendarState() {
     return;
   }
   storedCalendarState.subscribe((stored) => {
-    Promise.all(
-      stored.map(async (calendar) => {
-        const icsContent = new TextDecoder().decode(
-          await CalendarStore.readIcsContents(calendar),
-        );
-        const icsCalendar = convertIcsCalendar(undefined, icsContent);
-        return {
-          ...calendar,
-          icsCalendar,
-          created: new Date(calendar.created),
-        } as AppIcsCalendar;
+    appCalendarState.set(
+      stored.map((calendar) => {
+        switch (calendar.type) {
+          case 'file':
+            return {
+              ...calendar,
+              created: new Date(calendar.created),
+            };
+          case 'url':
+            return {
+              ...calendar,
+              created: new Date(calendar.created),
+              lastSync: new Date(calendar.lastSync),
+            };
+        }
       }),
-    ).then((x) => appCalendarState.set(x));
+    );
   });
   inited = true;
 }
