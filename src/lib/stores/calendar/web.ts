@@ -1,4 +1,3 @@
-import { getCalendarContent } from '$lib/api/http';
 import type { BaseCalendar, StoredCalendar } from '$lib/types/calendar-data';
 
 const calendarStorageKey = 'calendars';
@@ -37,13 +36,4 @@ export function loadStoredCalendars(): StoredCalendar[] {
     return [];
   }
   return JSON.parse(stored);
-}
-
-export async function readIcsContents(
-  calendar: BaseCalendar,
-): Promise<Uint8Array> {
-  if (calendar.type == 'file') {
-    throw new Error('unsupported local file calendar');
-  }
-  return await getCalendarContent(calendar.url);
 }

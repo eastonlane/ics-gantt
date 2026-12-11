@@ -7,9 +7,11 @@ export async function resetStore(): Promise<void> {
 
 export function addStoredCalendar(
   calendar: StoredCalendar,
+  content?: number[],
 ): Promise<StoredCalendar[]> {
   return invoke<StoredCalendar[]>('add_calendar', {
     calendar,
+    content,
   });
 }
 
@@ -31,21 +33,4 @@ export async function updateStoredCalendar(
 
 export function loadStoredCalendars(): Promise<StoredCalendar[]> {
   return invoke<StoredCalendar[]>('list_calendars');
-}
-
-export async function saveIcsContents(
-  id: string,
-  contents: ArrayBuffer,
-): Promise<string> {
-  return invoke<string>('save_ics_file', {
-    id,
-    contents: Array.from(new Uint8Array(contents)),
-  });
-}
-
-export async function readIcsContents({
-  path,
-}: BaseCalendar): Promise<Uint8Array> {
-  const bytes = await invoke<number[]>('read_ics_file', { path });
-  return new Uint8Array(bytes);
 }

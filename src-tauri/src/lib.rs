@@ -51,17 +51,21 @@ fn list_calendars(app: tauri::AppHandle) -> Result<Vec<model::CalendarType>, Str
 async fn add_calendar(
     app: tauri::AppHandle,
     calendar: model::CalendarType,
+    content: Option<Vec<u8>>,
 ) -> Result<Vec<model::CalendarType>, String> {
     calendar_service(&app)?
-        .add_calendar(calendar)
+        .add_calendar(calendar, content)
         .await
         .map_err(|error| error.to_string())
 }
 
 #[tauri::command]
-async fn sync_calendar(app: tauri::AppHandle, id: String) -> Result<Vec<u8>, String> {
+async fn sync_calendar(
+    app: tauri::AppHandle,
+    id: String,
+) -> Result<Vec<model::CalendarType>, String> {
     calendar_service(&app)?
-        .sync_calendar(id)
+        .request_sync_calendar(&id)
         .await
         .map_err(|error| error.to_string())
 }
@@ -92,9 +96,12 @@ fn save_ics_file(app: tauri::AppHandle, id: String, contents: Vec<u8>) -> Result
 }
 
 #[tauri::command]
-fn read_ics_file(app: tauri::AppHandle, path: String) -> Result<Vec<u8>, String> {
+fn read_calendar_content(
+    app: tauri::AppHandle,
+    id: String,
+) -> Result<model::CalendarContent, String> {
     calendar_service(&app)?
-        .read_ics(&path)
+        .read_calendar_content(&id)
         .map_err(|error| error.to_string())
 }
 
@@ -186,7 +193,7 @@ pub fn run() {
             update_calendar,
             remove_calendar,
             save_ics_file,
-            read_ics_file,
+            read_calendar_content,
             reset_event_filter_preset_data,
             read_event_filter_preset,
             add_event_filter_preset,

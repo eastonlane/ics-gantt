@@ -1,8 +1,11 @@
 use std::path::{Path, PathBuf};
-use std::time::{SystemTime, UNIX_EPOCH};
+
+use icalendar::Calendar;
 
 use crate::api;
-use crate::model::CalendarType;
+use crate::model::{
+    CacheStatus, CalendarContent, CalendarContentTrackingInfo, CalendarType, IcsEvent,
+};
 use crate::service::ServiceError;
 use crate::store::CalendarStore;
 
@@ -33,59 +36,39 @@ impl CalendarService {
     pub async fn add_calendar(
         &self,
         mut calendar: CalendarType,
+        content: Option<Vec<u8>>,
     ) -> Result<Vec<CalendarType>, ServiceError> {
         calendar.init().map_err(ServiceError::Clock)?;
-        let calendar = match calendar {
-            CalendarType::Url(mut url_calendar) => {
-                let contents = api::get_ics_from_url(&url_calendar.url)
-                    .await
-                    .map_err(ServiceError::API)?;
-                let path = self
+        match calendar {
+            CalendarType::File(ref mut f) => {
+                let Some(calendar_content) = content else {
+                    return Err(ServiceError::InvalidContent);
+                };
+                f.path = self
                     .store
-                    .save_ics(&url_calendar.id, contents.as_bytes())
+                    .save_ics(&f.id, &calendar_content)
                     .map_err(ServiceError::Store)?;
-                url_calendar.path = path.clone();
-                url_calendar.last_sync = SystemTime::now()
-                    .duration_since(UNIX_EPOCH)
-                    .map_err(ServiceError::Clock)?
-                    .as_millis() as i64;
-                CalendarType::Url(url_calendar)
             }
-            _ => calendar,
-        };
+            CalendarType::Url(ref mut u) => {
+                let tracking_info =
+                    Self::get_calendar_with_tracking_info(&u.url, None, None).await?;
+                u.etag = tracking_info.etag;
+                u.hash = tracking_info.hash;
+                u.path = self
+                    .store
+                    .save_ics(&u.id, tracking_info.body.as_bytes())
+                    .map_err(ServiceError::Store)?;
+            }
+        }
         self.store.save(&calendar).map_err(ServiceError::Store)
     }
 
-    pub async fn sync_calendar(&self, id: String) -> Result<Vec<u8>, ServiceError> {
-        let mut calendars = self.store.read().map_err(ServiceError::Store)?;
-        let calendar = calendars
-            .iter_mut()
-            .find(|calendar| calendar.id() == id)
-            .ok_or(ServiceError::NotFound)?;
-
-        let CalendarType::Url(url_calendar) = calendar else {
-            return Err(ServiceError::NotFound);
-        };
-
-        let contents = api::get_ics_from_url(&url_calendar.url)
-            .await
-            .map_err(ServiceError::API)?;
-        let path = self
-            .store
-            .save_ics(&id, contents.as_bytes())
-            .map_err(ServiceError::Store)?;
-
-        url_calendar.path = path.clone();
-        url_calendar.last_sync = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .map_err(ServiceError::Clock)?
-            .as_millis() as i64;
-
-        self.store
-            .update(&id, calendar)
-            .map_err(ServiceError::Store)?;
-
-        self.read_ics(&path)
+    pub async fn request_sync_calendar(
+        &self,
+        calendar_id: &str,
+    ) -> Result<Vec<CalendarType>, ServiceError> {
+        self.sync_calendar(calendar_id).await?;
+        self.store.read().map_err(ServiceError::Store)
     }
 
     pub fn update_calendar(
@@ -118,13 +101,273 @@ impl CalendarService {
             .map_err(ServiceError::Store)
     }
 
-    pub fn read_ics(&self, path: &str) -> Result<Vec<u8>, ServiceError> {
-        self.store.read_ics(path).map_err(ServiceError::Store)
+    pub fn read_calendar_content(
+        &self,
+        calendar_id: &str,
+    ) -> Result<CalendarContent, ServiceError> {
+        let calendar_list = self.store.read().map_err(ServiceError::Store)?;
+        let calendar = calendar_list.iter().find(|c| c.id().eq(calendar_id));
+
+        if let Some(c) = calendar {
+            let content = self.store.read_ics(c.path()).map_err(ServiceError::Store)?;
+            return Ok(CalendarContent::from_calnedar(c, content));
+        }
+        Err(ServiceError::NotFound)
     }
 
     pub fn remove_ics(&self, file_name: &str) -> Result<(), ServiceError> {
         self.store
             .remove_ics(file_name)
             .map_err(ServiceError::Store)
+    }
+
+    async fn sync_calendar(&self, calendar_id: &str) -> Result<(), ServiceError> {
+        let calendar_list = self.store.read().map_err(ServiceError::Store)?;
+        let Some(calendar) = calendar_list.iter().find(|c| c.id().eq(calendar_id)) else {
+            return Err(ServiceError::NotFound);
+        };
+        let CalendarType::Url(calendar) = calendar else {
+            return Err(ServiceError::NotFound);
+        };
+
+        let tracking_info = Self::get_calendar_with_tracking_info(
+            &calendar.url,
+            calendar.etag.as_deref(),
+            calendar.hash.as_deref(),
+        )
+        .await?;
+
+        if matches!(tracking_info.cache_status, CacheStatus::NotModify) {
+            return Ok(());
+        }
+
+        let path = self
+            .store
+            .save_ics(&calendar.id, tracking_info.body.as_bytes())
+            .map_err(ServiceError::Store)?;
+        self.store
+            .sync(calendar_id, path, tracking_info.etag, tracking_info.hash)
+            .map_err(ServiceError::Store)?;
+
+        Ok(())
+    }
+
+    async fn get_calendar_with_tracking_info(
+        url: &str,
+        etag: Option<&str>,
+        hash: Option<&str>,
+    ) -> Result<CalendarContentTrackingInfo, ServiceError> {
+        let is_ics_content = api::is_content_type_ics(url)
+            .await
+            .map_err(ServiceError::API)?;
+        if !is_ics_content {
+            return Err(ServiceError::InvalidUrl);
+        }
+
+        let mut content_tracking_info = api::get_ics_from_url(url, etag)
+            .await
+            .map_err(ServiceError::API)?;
+
+        if matches!(content_tracking_info.cache_status, CacheStatus::NotModify) {
+            return Ok(content_tracking_info);
+        }
+
+        if content_tracking_info.etag.is_none() {
+            let calendar: Calendar = content_tracking_info
+                .body
+                .parse()
+                .map_err(|_| ServiceError::ICSParsing)?;
+            let events = IcsEvent::from_ics_calendar(&calendar);
+            let json = serde_json::to_vec(&events).map_err(ServiceError::Json)?;
+            let content_hash = format!("{:02X}", crate::hash::fnv1a_64(&json));
+            let content_changed =
+                matches!(hash, Some(previous_hash) if previous_hash.eq(&content_hash));
+            content_tracking_info.cache_status = if content_changed {
+                CacheStatus::NotModify
+            } else {
+                CacheStatus::Updated
+            };
+            content_tracking_info.hash = Some(content_hash);
+        }
+
+        Ok(content_tracking_info)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::assert_matches;
+
+    use chrono::{DateTime, Duration, NaiveDate, Utc};
+    use rand::Rng;
+
+    use crate::hash;
+
+    use super::*;
+    use httpmock::MockServer;
+    use httpmock::prelude::Method;
+    use icalendar::{CalendarDateTime, Component, DatePerhapsTime, Event, EventLike};
+    use reqwest::header;
+
+    #[test]
+    fn test_add_calendar() {}
+
+    #[test]
+    fn test_update_calendar_only_udpate_name() {}
+
+    #[tokio::test]
+    async fn get_calendar_with_tracking_info_not_ics_content() {
+        const MOCK_URL: &str = "/mock_file.ics";
+        const MOCK_ETAG: &str = "mock_etag";
+        const MOCK_CONTENT: &str = "mock_content";
+        let server = MockServer::start();
+        let mock_preflight = server.mock(|when, then| {
+            when.method(Method::HEAD).path(MOCK_URL);
+            then.status(200)
+                .header(header::CONTENT_TYPE.to_string(), "text/plain")
+                .header(header::ACCESS_CONTROL_ALLOW_HEADERS.to_string(), "*");
+        });
+        let mock_content = server.mock(|when, then| {
+            when.method(Method::GET).path(MOCK_URL);
+            then.status(200)
+                .body(MOCK_CONTENT)
+                .header(header::CONTENT_TYPE.to_string(), "text/plain")
+                .header(header::ETAG.as_str(), MOCK_ETAG);
+        });
+
+        let res =
+            CalendarService::get_calendar_with_tracking_info(&server.url(MOCK_URL), None, None)
+                .await;
+
+        mock_preflight.assert_calls(1);
+        mock_content.assert_calls(0);
+        assert_matches!(res, Err(err) if matches!(err, ServiceError::InvalidUrl) )
+    }
+
+    #[tokio::test]
+    async fn get_calendar_with_tracking_info_etag_supported() {
+        const MOCK_URL: &str = "/mock_file.ics";
+        const MOCK_ETAG: &str = "mock_etag";
+        const MOCK_CONTENT: &str = "mock_content";
+        let server = MockServer::start();
+        let mock_preflight = server.mock(|when, then| {
+            when.method(Method::HEAD).path(MOCK_URL);
+            then.status(200)
+                .header(header::CONTENT_TYPE.to_string(), "text/calendar")
+                .header(header::ACCESS_CONTROL_ALLOW_HEADERS.to_string(), "*");
+        });
+        let mock_content = server.mock(|when, then| {
+            when.method(Method::GET).path(MOCK_URL);
+            then.status(200)
+                .body(MOCK_CONTENT)
+                .header(header::CONTENT_TYPE.to_string(), "text/calendar")
+                .header(header::ETAG.as_str(), MOCK_ETAG);
+        });
+
+        let res =
+            CalendarService::get_calendar_with_tracking_info(&server.url(MOCK_URL), None, None)
+                .await;
+
+        mock_preflight.assert_calls(1);
+        mock_content.assert_calls(1);
+        assert!(res.is_ok());
+        let tracking_info = res.unwrap();
+        assert_eq!(MOCK_CONTENT, tracking_info.body);
+        assert!(tracking_info.etag.is_some());
+        assert_eq!(MOCK_ETAG, tracking_info.etag.unwrap());
+        assert!(tracking_info.hash.is_none());
+    }
+
+    #[tokio::test]
+    async fn get_calendar_with_tracking_info_etag_not_supported() {
+        const MOCK_URL: &str = "/mock_file.ics";
+        const MOCK_ETAG: &str = "mock_etag";
+        let mut rand = rand::thread_rng();
+        let mock_start = random_utc(&mut rand);
+        let mock_end = random_utc(&mut rand);
+        let events = vec![
+            IcsEvent {
+                uid: "mock-uid-1".into(),
+                summary: Some("mock-summary".into()),
+                start: IcsEvent::convert_calendar_datetime(mock_start.clone()),
+                end: IcsEvent::convert_calendar_datetime(mock_end.clone()),
+                description: Some("mock-description".into()),
+                categories: Some(vec!["mock-categories".into()]),
+            },
+            IcsEvent {
+                uid: "mock-uid-2".into(),
+                summary: None,
+                start: IcsEvent::convert_calendar_datetime(mock_start.clone()),
+                end: IcsEvent::convert_calendar_datetime(mock_end.clone()),
+                description: None,
+                categories: None,
+            },
+        ];
+        let mut calendar = Calendar::new();
+        calendar.name("mock-calendar");
+        for event in &events {
+            let mut ics_event = Event::new();
+            ics_event.uid(&event.uid);
+            ics_event.starts(mock_start.clone());
+            ics_event.ends(mock_end.clone());
+            if let Some(summary) = event.summary.clone() {
+                ics_event.summary(&summary);
+            }
+            if let Some(description) = event.description.clone() {
+                ics_event.description(description.as_str());
+            }
+            if let Some(categories) = event.categories.clone() {
+                ics_event.categories(categories);
+            }
+            calendar.push(ics_event);
+        }
+        let calendar_content = calendar.to_string();
+        let server = MockServer::start();
+        let mock_preflight = server.mock(|when, then| {
+            when.method(Method::HEAD).path(MOCK_URL);
+            then.status(200)
+                .header(header::CONTENT_TYPE.to_string(), "text/calendar");
+        });
+        let mock_content = server.mock(|when, then| {
+            when.method(Method::GET).path(MOCK_URL);
+            then.status(200)
+                .body(&calendar_content)
+                .header(header::CONTENT_TYPE.to_string(), "text/calendar");
+        });
+
+        let res = CalendarService::get_calendar_with_tracking_info(
+            &server.url(MOCK_URL),
+            Some(MOCK_ETAG),
+            None,
+        )
+        .await;
+
+        mock_preflight.assert_calls(1);
+        mock_content.assert_calls(1);
+        assert!(res.is_ok());
+        let tracking_info = res.unwrap();
+        assert!(calendar_content.eq(&tracking_info.body));
+        assert!(tracking_info.etag.is_none());
+        let event_json = serde_json::to_vec(&events).unwrap();
+
+        let expected_hash = format!("{:02X}", hash::fnv1a_64(&event_json));
+        assert!(tracking_info.hash.is_some());
+        let hash = tracking_info.hash.unwrap();
+        assert_eq!(hash, expected_hash);
+    }
+
+    fn random_utc<R: Rng>(rng: &mut R) -> DatePerhapsTime {
+        let nd =
+            NaiveDate::from_ymd_opt(1970, 1, 1).unwrap() + Duration::days(rng.gen_range(0..36525));
+        let ndt = nd
+            .and_hms_opt(
+                rng.gen_range(0..24),
+                rng.gen_range(0..60),
+                rng.gen_range(0..60),
+            )
+            .unwrap();
+        DatePerhapsTime::DateTime(CalendarDateTime::Utc(DateTime::from_naive_utc_and_offset(
+            ndt, Utc,
+        )))
     }
 }

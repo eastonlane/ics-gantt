@@ -13,9 +13,11 @@
   import Button from '$lib/components/ui/button/button.svelte';
   import * as Card from '$lib/components/ui/card';
   import { appStateKey } from '$lib/const';
+  import { loadCalendarContent } from '$lib/data/calendar-content';
   import i18n from '$lib/i18n';
   import type { createAppState } from '$lib/state.svelte';
   import { appCalendarState } from '$lib/states/calendar';
+  import { calendarContentState } from '$lib/states/calendar-content';
   import { sidebarContent } from '$lib/states/sidebar';
   import type { AppIcsCalendar } from '$lib/types/calendar-data';
   import type { EventFilterPreset } from '$lib/types/filter-data';
@@ -29,11 +31,13 @@
     isFilterApplicable,
     isSameFilter,
   } from '$lib/utils/ics-event-filter';
+  import { toastSilentPromise } from '$lib/utils/toast';
   import { getLocalTimeZone, today } from '@internationalized/date';
   import { ChevronDown, ChevronUp } from '@lucide/svelte';
   import { cn } from 'cn';
   import { mode } from 'mode-watcher';
   import { getContext, onMount } from 'svelte';
+  import { toast } from 'svelte-sonner';
 
   let appState = getContext<ReturnType<typeof createAppState>>(appStateKey);
   let locale = $derived(appState.locale);
@@ -59,15 +63,36 @@
     }
     return item;
   });
-  let icsCalendar = $derived(appCalendar?.icsCalendar);
   let calendarId = $derived(appCalendar?.id);
+  $effect(() => {
+    let canceled = false;
+    if (appCalendar) {
+      toastSilentPromise(
+        async () =>
+          await loadCalendarContent(appCalendar, () => {
+            if (!canceled) {
+              toast.success('Calendar Content updated.');
+            }
+          }),
+        {
+          loading: 'Loading calendar contents.',
+          success: 'Calendar contents loaded.',
+          error:
+            'Failed to fetch the calendar content. Please concider retry it later.',
+        },
+      );
+    }
+
+    return () => {
+      canceled = true;
+    };
+  });
   let icsEvents = $derived(
-    (icsCalendar?.events ?? []).filter((x) =>
-      x.end ? x.end >= x.start : true,
-    ),
+    $calendarContentState.find((x) => x.calendarId === calendarId)?.events ??
+      [],
   );
   let events = $derived(
-    icsEvents.filter(
+    icsEvents?.filter(
       (x) =>
         filtersInScope
           .values()
@@ -121,7 +146,7 @@
 <div
   class="box-border flex h-full min-h-0 w-full min-w-0 flex-col gap-4 overflow-hidden px-[2vw] pt-[1vh] pb-6"
 >
-  {#if calendarId && icsCalendar?.events}
+  {#if calendarId && icsEvents?.length}
     <div class="flex h-full min-h-0 w-full min-w-0 flex-col gap-3">
       <!--Filter Helpers-->
       <Card.Root

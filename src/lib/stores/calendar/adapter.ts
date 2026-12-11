@@ -29,12 +29,13 @@ export async function resetStore(): Promise<void> {
  */
 export async function addStoredCalendar(
   input: StoredCalendarInput,
+  content?: number[], // only for file calendar
 ): Promise<StoredCalendar[]> {
   const calendar = await ensureCalendarId(input);
   let result: StoredCalendar[] = [];
   switch (getCurrentEnv()) {
     case 'tauri':
-      result = await tauri.addStoredCalendar(calendar);
+      result = await tauri.addStoredCalendar(calendar, content);
       break;
     case 'web':
       result = web.addStoredCalendar(calendar);
@@ -96,38 +97,6 @@ export async function loadStoredCalendars(): Promise<StoredCalendar[]> {
       return [];
   }
   return result;
-}
-
-/**
- * Only for file calendar in `tauri` env. Persist the ICS file content.
- * @param id The calendar id
- * @param contents The calendar contents
- * @returns the path where the ICS file is stored in the device.
- */
-export function saveIcsContents(
-  id: string,
-  contents: ArrayBuffer,
-): Promise<string> {
-  switch (getCurrentEnv()) {
-    case 'tauri':
-      return tauri.saveIcsContents(id, contents);
-    case 'web':
-      throw new Error("web mode doesn't support local calendar");
-  }
-}
-
-/**
- * Read the calendar content.
- * @param calendar the calendar
- * @returns The raw content bytes.
- */
-export function readIcsContents(calendar: BaseCalendar): Promise<Uint8Array> {
-  switch (getCurrentEnv()) {
-    case 'tauri':
-      return tauri.readIcsContents(calendar);
-    case 'web':
-      return web.readIcsContents(calendar);
-  }
 }
 
 async function ensureCalendarId(
