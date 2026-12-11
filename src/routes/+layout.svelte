@@ -15,6 +15,7 @@
   import SunIcon from '@lucide/svelte/icons/sun';
   import { ModeWatcher, resetMode, setMode } from 'mode-watcher';
   import { setContext } from 'svelte';
+  import { Toaster } from 'svelte-sonner';
   import './layout.css';
 
   let { children } = $props();
@@ -47,6 +48,7 @@
   });
 </script>
 
+<Toaster position="top-center" />
 <ModeWatcher />
 <Sidebar.Provider class="h-svh max-h-svh">
   {#if $sidebarContent}

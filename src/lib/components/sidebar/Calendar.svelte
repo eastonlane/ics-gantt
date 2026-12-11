@@ -16,13 +16,15 @@
   import { CalendarStore } from '$lib/stores';
   import { copyToClipBoard } from '$lib/utils/clipboard';
   import { rebuildCalendarData } from '$lib/utils/data';
+  import { toastPromiseAsync } from '$lib/utils/toast';
   import { Eye, EyeOff } from '@lucide/svelte';
   import Plus from '@lucide/svelte/icons/plus';
+  import { toast } from 'svelte-sonner';
   import { convertIcsCalendar } from 'ts-ics';
 
   let dialogOpen = $state(false);
   let calendarNameList = $derived($appCalendarState.map((x) => x.name));
-  let isWriting = $state(false);
+  let isSubmitting = $state(false);
 
   let singleSelectedCalendar = $state<string>();
   let selectedCalendarList = $derived.by(() => {
@@ -50,75 +52,101 @@
     singleSelectedCalendar = isVisiblePrev ? undefined : id;
   }
 
-  async function removeCalendar(id: string) {
-    if (isWriting) return;
-    isWriting = true;
-    try {
-      await CalendarStore.removeStoredCalendar(id).then(rebuildCalendarData);
-    } finally {
-      isWriting = false;
-    }
+  function removeCalendar(id: string) {
+    if (isSubmitting) return;
+    isSubmitting = true;
+    toast.promise(
+      CalendarStore.removeStoredCalendar(id)
+        .then(rebuildCalendarData)
+        .finally(() => (isSubmitting = false)),
+      {
+        loading: $i18n.t('calendar.remove.loading'),
+        success: $i18n.t('calendar.remove.success'),
+      },
+    );
   }
 
   async function addFileCalendar(form: FormData) {
-    if (isWriting) return;
-    isWriting = true;
-    try {
-      const file = form.get('files') as File;
-      const name = form.get('name') as string;
-      if (isCalendarNameUsed(name)) {
-        // TODO: toast error or form validate
-        return;
-      }
-      const contents = await file.arrayBuffer();
-      const icsCalendar = convertIcsCalendar(
-        undefined,
-        new TextDecoder().decode(contents),
-      );
-      const created = new Date();
-      const path = await CalendarStore.saveIcsContents(name, contents);
-      const stored = {
-        type: 'file' as const,
-        name,
-        path,
-        created: Math.floor(created.getTime() / 1000),
-      };
-      await CalendarStore.addStoredCalendar(stored).then(rebuildCalendarData);
-      closeDialog();
-    } finally {
-      isWriting = false;
+    if (isSubmitting) return;
+    const file = form.get('files') as File;
+    const name = form.get('name') as string;
+    if (isCalendarNameUsed(name)) {
+      toast.error($i18n.t('calendar.add.error.duplicateName'));
+      return;
     }
+
+    isSubmitting = true;
+    toast.promise(
+      async () => {
+        const contents = await file.arrayBuffer();
+        const icsCalendar = convertIcsCalendar(
+          undefined,
+          new TextDecoder().decode(contents),
+        );
+        const created = new Date().getTime();
+        const path = await CalendarStore.saveIcsContents(name, contents);
+        await CalendarStore.addStoredCalendar({
+          type: 'file',
+          name,
+          path,
+          created,
+        }).then(rebuildCalendarData);
+        closeDialog();
+      },
+      {
+        loading: $i18n.t('calendar.add.confirm.loading'),
+        success: $i18n.t('calendar.add.confirm.success'),
+      },
+    );
   }
 
   async function addUrlcalendar(form: FormData) {
-    if (isWriting) return;
-    isWriting = true;
-    try {
-      const name = form.get('name') as string;
-      const url = form.get('url') as string;
-      if (isCalendarNameUsed(name)) {
-        // TODO: toast error or form validate
-        return;
-      }
-      const contentType = await getContentType(url);
-      if (contentType?.toLowerCase() !== 'text/calendar') {
-        //TODO toast an error
-        return;
-      }
-      await new Promise((x) => setTimeout(x, 3000)).then(() =>
-        CalendarStore.addStoredCalendar({
-          type: 'url',
-          name,
-          url,
-          path: '',
-          created: new Date().getTime(),
-          lastSync: new Date().getTime(),
-        }).then(rebuildCalendarData),
-      );
-      closeDialog();
-    } finally {
-      isWriting = false;
+    if (isSubmitting) return;
+    const name = form.get('name') as string;
+    const url = form.get('url') as string;
+    if (isCalendarNameUsed(name)) {
+      toast.error($i18n.t('calendar.add.error.duplicateName'));
+      return;
     }
+
+    isSubmitting = true;
+    try {
+      await toastPromiseAsync(
+        async () => {
+          const contentType = await getContentType(url);
+          if (contentType?.toLowerCase() !== 'text/calendar') {
+            throw new Error();
+          }
+        },
+        {
+          loading: $i18n.t('calendar.add.checkUrl.loading'),
+        },
+      );
+    } catch {
+      toast.error($i18n.t('calendar.add.error.invalidContentType'));
+      return;
+    } finally {
+      isSubmitting = false;
+    }
+
+    isSubmitting = true;
+    toast.promise(
+      CalendarStore.addStoredCalendar({
+        type: 'url',
+        name,
+        url,
+        path: '',
+        created: new Date().getTime(),
+        lastSync: new Date().getTime(),
+      })
+        .then(rebuildCalendarData)
+        .then(closeDialog)
+        .finally(() => (isSubmitting = false)),
+      {
+        loading: $i18n.t('calendar.add.submit.loading'),
+        success: $i18n.t('calendar.add.submit.success'),
+      },
+    );
   }
 </script>
 
@@ -167,10 +195,8 @@
                     {$i18n.t('calendar.copyUrl')}
                   </ContextMenu.ContextMenuItem>
                 {/if}
-                <ContextMenu.ContextMenuItem
-                  onclick={async () => await removeCalendar(id)}
-                >
-                  {$i18n.t('calendar.remove')}
+                <ContextMenu.ContextMenuItem onclick={() => removeCalendar(id)}>
+                  {$i18n.t('calendar.remove.label')}
                 </ContextMenu.ContextMenuItem>
               </ContextMenu.Content>
             </ContextMenu.Root>
@@ -251,7 +277,7 @@
 
 {#snippet formAction()}
   <Dialog.Footer>
-    <Button disabled={isWriting} type="submit">
+    <Button disabled={isSubmitting} type="submit">
       {$i18n.t('common.add')}
     </Button>
     <Button type="reset">{$i18n.t('common.reset')}</Button>

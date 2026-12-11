@@ -104,7 +104,6 @@ const en = {
   calendar: {
     heading: 'Calendars',
     copyUrl: 'Copy URL',
-    remove: 'Remove',
     addTitle: 'Add a new calendar',
     fileTab: 'File',
     urlTab: 'URL',
@@ -113,6 +112,24 @@ const en = {
     urlLabel: 'URL',
     duplicateName: 'A calendar with this name already exists.',
     invalidContentType: 'The URL does not return an ICS calendar.',
+    remove: {
+      label: 'Remove',
+      loading: 'Removing calendar',
+      success: 'Success removing calendar',
+    },
+    add: {
+      checkUrl: {
+        loading: 'Checking URL',
+      },
+      submit: {
+        loading: 'Saving calendar',
+        success: 'Calendar is saved successfully',
+      },
+      error: {
+        duplicateName: 'A calendar with this name already exists.',
+        invalidContentType: 'The URL does not return an ICS calendar.',
+      },
+    },
   },
 
   a11y: {
