@@ -117,8 +117,10 @@
           isEventFilterCardCollapsed ? '' : 'h-full max-h-[35vh]',
         )}
       >
-        <Card.Header class="relative border-b bg-muted px-4 pt-4">
-          <Card.Title>{$i18n.t('filters.workspace.tittle')}</Card.Title>
+        <Card.Header class="justiy-between relative flex bg-muted p-4 pb-2">
+          <Card.Title class="min-w-0 flex-1">
+            {$i18n.t('filters.workspace.tittle')}
+          </Card.Title>
           <Card.Action>
             <Button
               disabled={!filtersInScope?.length}
@@ -151,7 +153,7 @@
 
         <Card.Content
           class={cn(
-            'min-h-0 flex-1 overflow-y-auto p-6',
+            'min-h-0 flex-1 overflow-y-auto border-t p-6',
             isEventFilterCardCollapsed && 'hidden',
           )}
         >
