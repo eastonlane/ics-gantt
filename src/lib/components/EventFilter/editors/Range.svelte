@@ -8,6 +8,7 @@
     newEventFilterScopeAll,
   } from '$lib/utils/ics-event-filter';
   import { fromDate, getLocalTimeZone } from '@internationalized/date';
+  import { toast } from 'svelte-sonner';
   import EditorAction from './EditorAction.svelte';
   import EditorFrame from './EditorFrame.svelte';
   import type { Props } from './props';
@@ -46,8 +47,7 @@
   function confirmFilter() {
     const filter = dateRangeFilter(startDate, endDate);
     if (!filter) {
-      // TODO: toast the error
-      throw new Error($i18n.t('filters.editor.range.cause.invalidRangeError'));
+      toast.error($i18n.t('filters.editor.range.cause.invalidRangeError'));
     }
     onsubmit(filter);
   }
