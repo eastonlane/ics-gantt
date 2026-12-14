@@ -1,3 +1,4 @@
+import type { EventFilterPresetInput } from '$lib/types/filter-data';
 import type {
   CalendarIdType,
   DateNumberRange,
@@ -5,6 +6,13 @@ import type {
   EventFilterIndentity,
   EventFilterMetadataUnion,
 } from '$lib/types/ics-event-filter';
+import {
+  buildCategoriesBlackFilter,
+  buildCategoriesWhiteFilter,
+  buildDateRangeFilter,
+  buildDayDurationFilter,
+  buildRecentDaysFilter,
+} from '$lib/utils/ics-event-filter';
 import type { DateValue } from '@internationalized/date';
 import { endOfDay, startOfDay } from 'date-fns';
 import type { IcsEvent } from 'ts-ics';
@@ -91,4 +99,38 @@ export function recentRange(base: number, length: number): DateNumberRange {
 
 export function toEpochMs(dv: DateValue, timezone = 'UTC'): number {
   return dv.toDate(timezone).getTime();
+}
+
+export function newFilterPreset(
+  name: string,
+  filters: EventFilterMetadataUnion[],
+  targetCalendarId?: string,
+): EventFilterPresetInput {
+  return {
+    name,
+    created: new Date().getTime(),
+    scope: targetCalendarId
+      ? { kind: 'calendarSingle', calendarId: targetCalendarId }
+      : { kind: 'all' },
+    filters,
+  };
+}
+
+export function buildEventFilterFromMetadataList(
+  metadataList: EventFilterMetadataUnion[],
+): EventFilter[] {
+  return metadataList.map((metadata) => {
+    switch (metadata.type) {
+      case 'duration':
+        return buildDayDurationFilter(metadata);
+      case 'recent':
+        return buildRecentDaysFilter(metadata);
+      case 'range':
+        return buildDateRangeFilter(metadata);
+      case 'blacklist':
+        return buildCategoriesBlackFilter(metadata);
+      case 'whitelist':
+        return buildCategoriesWhiteFilter(metadata);
+    }
+  });
 }

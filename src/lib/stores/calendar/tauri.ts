@@ -2,7 +2,7 @@ import type { BaseCalendar, StoredCalendar } from '$lib/types/calendar-data';
 import { invoke } from '@tauri-apps/api/core';
 
 export async function resetStore(): Promise<void> {
-  return invoke<void>('reset_store');
+  return invoke<void>('reset_calendar_data');
 }
 
 export function addStoredCalendar(
