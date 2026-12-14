@@ -53,6 +53,7 @@
     <Popover.Content class="w-auto p-0">
       <Calendar
         {id}
+        {locale}
         bind:value
         type="single"
         initialFocus
