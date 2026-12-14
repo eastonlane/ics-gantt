@@ -101,26 +101,37 @@ const zhCN = {
   calendar: {
     heading: '日历',
     copyUrl: '复制网址',
-    addTitle: '添加新日历',
-    fileTab: '文件',
-    urlTab: '网址',
-    nameLabel: '名称',
-    fileLabel: '选择 ICS 文件',
-    urlLabel: '网址',
-    duplicateName: '已存在同名日历。',
-    invalidContentType: '该网址未返回 ICS 日历。',
     remove: {
       label: '删除',
       loading: '正在删除日历',
       success: '已删除日历',
     },
     add: {
+      tittle: '添加新日历',
+      fileTab: '文件',
+      urlTab: '链接',
+      name: {
+        label: '名称',
+      },
+      file: {
+        label: '选择 ICS 文件',
+      },
+      url: {
+        label: '链接',
+      },
       checkUrl: {
         loading: '正在检查链接的有效性',
       },
       submit: {
+        label: '添加',
         loading: '正在保存日历',
         success: '日历已保存',
+      },
+      reset: {
+        label: '重置',
+      },
+      cancel: {
+        label: '取消',
       },
       error: {
         duplicateName: '已存在同名日历。',

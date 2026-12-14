@@ -208,15 +208,17 @@
 
   <Dialog.Content>
     <Dialog.Header>
-      <Dialog.Title>{$i18n.t('calendar.addTitle')}</Dialog.Title>
+      <Dialog.Title>{$i18n.t('calendar.add.tittle')}</Dialog.Title>
     </Dialog.Header>
 
     <Tabs.Root>
       <Tabs.List>
-        <Tabs.Trigger value="url">{$i18n.t('calendar.urlTab')}</Tabs.Trigger>
+        <Tabs.Trigger value="url">
+          {$i18n.t('calendar.add.urlTab')}
+        </Tabs.Trigger>
         {#if getCurrentEnv() === 'tauri'}
           <Tabs.Trigger value="file">
-            {$i18n.t('calendar.fileTab')}
+            {$i18n.t('calendar.add.fileTab')}
           </Tabs.Trigger>
         {/if}
       </Tabs.List>
@@ -230,14 +232,14 @@
           <Field.Set>
             <Field.Field>
               <Field.Label for="name">
-                {$i18n.t('calendar.nameLabel')}
+                {$i18n.t('calendar.add.name.label')}
               </Field.Label>
               <Input required name="name" type="text" />
             </Field.Field>
 
             <Field.Field>
               <Field.Label for="files">
-                {$i18n.t('calendar.fileLabel')}
+                {$i18n.t('calendar.add.file.label')}
               </Field.Label>
               <Input name="files" required type="file" accept=".ics" />
             </Field.Field>
@@ -256,13 +258,13 @@
           <Field.Set>
             <Field.Field>
               <Field.Label for="name">
-                {$i18n.t('calendar.nameLabel')}
+                {$i18n.t('calendar.add.name.label')}
               </Field.Label>
               <Input required name="name" type="text" />
             </Field.Field>
             <Field.Field>
               <Field.Label for="url">
-                {$i18n.t('calendar.urlLabel')}
+                {$i18n.t('calendar.add.url.label')}
               </Field.Label>
               <Input required name="url" type="url" />
             </Field.Field>
@@ -278,11 +280,11 @@
 {#snippet formAction()}
   <Dialog.Footer>
     <Button disabled={isSubmitting} type="submit">
-      {$i18n.t('common.add')}
+      {$i18n.t('calendar.add.submit.label')}
     </Button>
-    <Button type="reset">{$i18n.t('common.reset')}</Button>
+    <Button type="reset">{$i18n.t('calendar.add.reset.label')}</Button>
     <Dialog.Close class={buttonVariants()} type="button">
-      {$i18n.t('common.cancel')}
+      {$i18n.t('calendar.add.cancel.label')}
     </Dialog.Close>
   </Dialog.Footer>
 {/snippet}
