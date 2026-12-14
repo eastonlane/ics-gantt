@@ -77,10 +77,6 @@ impl CalendarStore {
         Ok(calendars)
     }
 
-    pub fn replace(&self, calendars: &[CalendarType]) -> Result<(), StoreError> {
-        self.write(calendars)
-    }
-
     pub fn remove_calendar(&self, id: &str) -> Result<Vec<CalendarType>, StoreError> {
         let calendars: Vec<_> = self
             .read()?

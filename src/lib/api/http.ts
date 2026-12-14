@@ -1,15 +1,12 @@
-import { getCurrentEnv } from '$lib/env';
-import * as web from './http-web';
-
 export async function getContentType(url: string): Promise<string | null> {
-  return await web.getContentType(url);
+  const resp = await fetch(url, {
+    method: 'HEAD',
+  });
+  return resp.headers.get('Content-Type');
 }
 
-export async function getCalendarContent(url: string): Promise<string> {
-  switch (getCurrentEnv()) {
-    case 'web':
-      return (await web.getCalendarContent(url)).toString();
-    case 'tauri':
-      return '';
-  }
+export async function getCalendarContent(url: string): Promise<Uint8Array> {
+  const resp = await fetch(url);
+  const buf = await resp.arrayBuffer();
+  return new Uint8Array(buf);
 }

@@ -105,10 +105,6 @@ impl CalendarService {
         self.store.remove_calendar(id).map_err(ServiceError::Store)
     }
 
-    pub fn save_all(&self, calendars: &[CalendarType]) -> Result<(), ServiceError> {
-        self.store.replace(calendars).map_err(ServiceError::Store)
-    }
-
     pub fn save_ics(&self, id: &str, contents: &[u8]) -> Result<String, ServiceError> {
         self.store
             .save_ics(id, contents)
