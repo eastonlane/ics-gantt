@@ -83,14 +83,16 @@
           undefined,
           new TextDecoder().decode(contents),
         );
-        const created = new Date().getTime();
+        const now = new Date().getTime();
         const path = await CalendarStore.saveIcsContents(name, contents);
-        await CalendarStore.addStoredCalendar({
-          type: 'file',
-          name,
-          path,
-          created,
-        }).then(rebuildCalendarData);
+        await CalendarStore.addStoredCalendar(
+          {
+            type: 'file',
+            name,
+            created: now,
+            updated: now,
+          }
+        ).then(rebuildCalendarData);
         closeDialog();
       },
       {
@@ -135,7 +137,6 @@
         type: 'url',
         name,
         url,
-        path: '',
         created: new Date().getTime(),
         lastSync: new Date().getTime(),
       })

@@ -1,10 +1,11 @@
-use std::{io, path::PathBuf};
+use std::{io, path::PathBuf, time::SystemTimeError};
 
 #[derive(Debug)]
 pub enum StoreError {
     Io(io::Error),
     Json(serde_json::Error),
     InvalidPath(PathBuf),
+    Clock(SystemTimeError),
 }
 
 impl std::fmt::Display for StoreError {
@@ -12,6 +13,7 @@ impl std::fmt::Display for StoreError {
         match self {
             Self::Io(error) => write!(formatter, "calendar store I/O error: {error}"),
             Self::Json(error) => write!(formatter, "calendar store JSON error: {error}"),
+            Self::Clock(err) => write!(formatter, "System time error {err}"),
             Self::InvalidPath(path) => {
                 write!(
                     formatter,
@@ -28,6 +30,7 @@ impl std::error::Error for StoreError {
         match self {
             Self::Io(error) => Some(error),
             Self::Json(error) => Some(error),
+            Self::Clock(error) => Some(error),
             Self::InvalidPath(_) => None,
         }
     }

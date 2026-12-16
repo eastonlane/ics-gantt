@@ -7,6 +7,7 @@ pub struct EventFilterPreset {
     pub id: String,
     pub name: String,
     pub created: i64,
+    pub updated: i64,
     pub scope: EventFilterScope,
     pub filters: Vec<EventFilterMetadata>,
 }
@@ -90,13 +91,15 @@ mod tests {
 
     #[test]
     pub fn set_uuid() {
+        let now = SystemTime::now()
+            .duration_since(SystemTime::UNIX_EPOCH)
+            .unwrap()
+            .as_millis() as i64;
         let mut preset = EventFilterPreset {
             id: String::from(""),
             name: String::from("test"),
-            created: SystemTime::now()
-                .duration_since(SystemTime::UNIX_EPOCH)
-                .unwrap()
-                .as_millis() as i64,
+            created: now,
+            updated: now,
             scope: super::EventFilterScope::All,
             filters: Vec::new(),
         };
@@ -109,13 +112,15 @@ mod tests {
     #[test]
     pub fn no_update_id() {
         let id = "exist";
+        let now = SystemTime::now()
+            .duration_since(SystemTime::UNIX_EPOCH)
+            .unwrap()
+            .as_millis() as i64;
         let mut preset = EventFilterPreset {
             id: String::from(id),
             name: String::from("test"),
-            created: SystemTime::now()
-                .duration_since(SystemTime::UNIX_EPOCH)
-                .unwrap()
-                .as_millis() as i64,
+            created: now,
+            updated: now,
             scope: super::EventFilterScope::All,
             filters: Vec::new(),
         };

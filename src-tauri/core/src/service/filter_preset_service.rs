@@ -1,4 +1,8 @@
-use std::path::{Path, PathBuf};
+use std::{
+    alloc::System,
+    path::{Path, PathBuf},
+    time::SystemTime,
+};
 
 use crate::{model::EventFilterPreset, service::ServiceError, store::EventFilterPresetStore};
 
@@ -37,15 +41,19 @@ impl EventFilterPresetService {
     pub fn update(
         &self,
         id: String,
-        mut updated: EventFilterPreset,
+        mut preset: EventFilterPreset,
     ) -> Result<Vec<EventFilterPreset>, ServiceError> {
         let list = self.store.read().map_err(ServiceError::Store)?;
-        let preset = list.iter().find(|p| p.id.eq(&id));
-        if let Some(stored) = preset {
+        let stored = list.iter().find(|p| p.id.eq(&id));
+        if let Some(stored) = stored {
             // Fields cannot be updated
-            updated.id = stored.id.clone();
-            updated.created = stored.created;
-            return self.store.update(&id, updated).map_err(ServiceError::Store);
+            preset.id = stored.id.clone();
+            preset.created = stored.created;
+            preset.updated = SystemTime::now()
+                .duration_since(SystemTime::UNIX_EPOCH)
+                .map_err(ServiceError::Clock)?
+                .as_millis() as i64;
+            return self.store.update(&id, preset).map_err(ServiceError::Store);
         }
         Ok(list)
     }

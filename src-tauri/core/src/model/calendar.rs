@@ -1,3 +1,5 @@
+use std::time::{SystemTime, SystemTimeError};
+
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -15,6 +17,7 @@ pub struct FileCalendarStoreType {
     pub name: String,
     pub path: String,
     pub created: i64,
+    pub updated: i64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -25,6 +28,7 @@ pub struct UrlCalendarStoreType {
     pub path: String,
     pub url: String,
     pub created: i64,
+    pub updated: i64,
     pub last_sync: i64,
 }
 
@@ -60,11 +64,35 @@ impl CalendarType {
         }
     }
 
+    pub fn name_mut(&mut self) -> &mut String {
+        match self {
+            Self::File(calendar) => &mut calendar.name,
+            Self::Url(calendar) => &mut calendar.name,
+        }
+    }
+
     pub fn created_mut(&mut self) -> &mut i64 {
         match self {
             Self::File(f) => &mut f.created,
             Self::Url(u) => &mut u.created,
         }
+    }
+
+    pub fn updated_mut(&mut self) -> &mut i64 {
+        match self {
+            Self::File(f) => &mut f.updated,
+            Self::Url(u) => &mut u.updated,
+        }
+    }
+
+    pub fn init(&mut self) -> Result<(), SystemTimeError> {
+        let now = SystemTime::now()
+            .duration_since(SystemTime::UNIX_EPOCH)?
+            .as_millis() as i64;
+        self.ensure_id();
+        *self.created_mut() = now;
+        *self.updated_mut() = now;
+        Ok(())
     }
 }
 
@@ -73,6 +101,13 @@ mod tests {
     use std::time::SystemTime;
 
     use super::*;
+
+    fn get_current_timestamp() -> i64 {
+        SystemTime::now()
+            .duration_since(SystemTime::UNIX_EPOCH)
+            .unwrap()
+            .as_millis() as i64
+    }
 
     #[allow(dead_code)]
     fn exhaustive(s: &CalendarType) {
@@ -90,14 +125,13 @@ mod tests {
 
     #[test]
     pub fn set_uuid_file_calendar() {
+        let now = get_current_timestamp();
         let mut calendar = CalendarType::File(FileCalendarStoreType {
             id: String::from(""),
             name: String::from("test"),
             path: String::from("test"),
-            created: SystemTime::now()
-                .duration_since(SystemTime::UNIX_EPOCH)
-                .unwrap()
-                .as_millis() as i64,
+            created: now,
+            updated: now,
         });
 
         calendar.ensure_id();
@@ -106,19 +140,15 @@ mod tests {
     }
     #[test]
     pub fn set_uuid_url_calendar() {
+        let now = get_current_timestamp();
         let mut calendar = CalendarType::Url(UrlCalendarStoreType {
             id: String::from(""),
             name: String::from("test"),
             path: String::from("test"),
             url: String::from("test"),
-            created: SystemTime::now()
-                .duration_since(SystemTime::UNIX_EPOCH)
-                .unwrap()
-                .as_millis() as i64,
-            last_sync: SystemTime::now()
-                .duration_since(SystemTime::UNIX_EPOCH)
-                .unwrap()
-                .as_millis() as i64,
+            created: now,
+            updated: now,
+            last_sync: now,
         });
 
         calendar.ensure_id();
@@ -129,14 +159,13 @@ mod tests {
     #[test]
     pub fn no_update_id_file_calendar() {
         let id = "id";
+        let now = get_current_timestamp();
         let mut calendar = CalendarType::File(FileCalendarStoreType {
             id: String::from(id),
             name: String::from("test"),
             path: String::from("test"),
-            created: SystemTime::now()
-                .duration_since(SystemTime::UNIX_EPOCH)
-                .unwrap()
-                .as_millis() as i64,
+            created: now,
+            updated: now,
         });
 
         calendar.ensure_id();
@@ -146,19 +175,15 @@ mod tests {
     #[test]
     pub fn no_update_id_url_calendar() {
         let id = "id";
+        let now = get_current_timestamp();
         let mut calendar = CalendarType::Url(UrlCalendarStoreType {
             id: String::from(id),
             name: String::from("test"),
             path: String::from("test"),
             url: String::from("test"),
-            created: SystemTime::now()
-                .duration_since(SystemTime::UNIX_EPOCH)
-                .unwrap()
-                .as_millis() as i64,
-            last_sync: SystemTime::now()
-                .duration_since(SystemTime::UNIX_EPOCH)
-                .unwrap()
-                .as_millis() as i64,
+            created: now,
+            updated: now,
+            last_sync: now,
         });
 
         calendar.ensure_id();

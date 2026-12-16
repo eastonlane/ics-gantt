@@ -34,12 +34,7 @@ impl CalendarService {
         &self,
         mut calendar: CalendarType,
     ) -> Result<Vec<CalendarType>, ServiceError> {
-        let current_time = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .map_err(ServiceError::Clock)?
-            .as_millis() as i64;
-        calendar.ensure_id();
-        *calendar.created_mut() = current_time;
+        calendar.init().map_err(ServiceError::Clock)?;
         let calendar = match calendar {
             CalendarType::Url(mut url_calendar) => {
                 let contents = api::get_ics_from_url(&url_calendar.url)
@@ -50,7 +45,10 @@ impl CalendarService {
                     .save_ics(&url_calendar.id, contents.as_bytes())
                     .map_err(ServiceError::Store)?;
                 url_calendar.path = path.clone();
-                url_calendar.last_sync = current_time;
+                url_calendar.last_sync = SystemTime::now()
+                    .duration_since(UNIX_EPOCH)
+                    .map_err(ServiceError::Clock)?
+                    .as_millis() as i64;
                 CalendarType::Url(url_calendar)
             }
             _ => calendar,
@@ -92,12 +90,21 @@ impl CalendarService {
 
     pub fn update_calendar(
         &self,
-        id: &String,
-        calendar: &CalendarType,
+        id: &str,
+        update: &CalendarType,
     ) -> Result<Vec<CalendarType>, ServiceError> {
-        self.store
-            .update(id, &calendar)
-            .map_err(ServiceError::Store)
+        let mut calendar_list = self.store.read().map_err(ServiceError::Store)?;
+
+        if let Some(calendar) = calendar_list.iter_mut().find(|x| x.id().eq(id)) {
+            // Fileds support updating
+            *calendar.name_mut() = update.name().into();
+            return self
+                .store
+                .update(id, &calendar)
+                .map_err(ServiceError::Store);
+        }
+
+        self.store.read().map_err(ServiceError::Store)
     }
 
     pub fn remove_calendar(&self, id: &str) -> Result<Vec<CalendarType>, ServiceError> {

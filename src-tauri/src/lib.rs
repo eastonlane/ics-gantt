@@ -128,10 +128,10 @@ fn add_event_filter_preset(
 fn update_event_filter_preset(
     app: tauri::AppHandle,
     id: String,
-    updated: model::EventFilterPreset,
+    preset: model::EventFilterPreset,
 ) -> Result<Vec<model::EventFilterPreset>, String> {
     event_filter_preset_service(&app)?
-        .update(id, updated)
+        .update(id, preset)
         .map_err(|err| err.to_string())
 }
 
