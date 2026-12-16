@@ -26,7 +26,7 @@ impl CalendarService {
         self.store.reset().map_err(ServiceError::Store)
     }
 
-    pub fn calendars(&self) -> Result<Vec<CalendarType>, ServiceError> {
+    pub fn list_calendars(&self) -> Result<Vec<CalendarType>, ServiceError> {
         self.store.read().map_err(ServiceError::Store)
     }
 

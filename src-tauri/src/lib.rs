@@ -1,4 +1,3 @@
-use ics_gantt_core::model::EventFilterPreset;
 use tauri::Manager;
 
 const DATA_DIR_NAME: &str = "data";
@@ -44,7 +43,7 @@ fn reset_calendar_data(app: tauri::AppHandle) -> Result<(), String> {
 #[tauri::command]
 fn list_calendars(app: tauri::AppHandle) -> Result<Vec<model::CalendarType>, String> {
     calendar_service(&app)?
-        .calendars()
+        .list_calendars()
         .map_err(|error| error.to_string())
 }
 
@@ -107,7 +106,9 @@ fn reset_event_filter_preset_data(app: tauri::AppHandle) -> Result<(), String> {
 }
 
 #[tauri::command]
-fn read_event_filter_preset(app: tauri::AppHandle) -> Result<Vec<EventFilterPreset>, String> {
+fn read_event_filter_preset(
+    app: tauri::AppHandle,
+) -> Result<Vec<model::EventFilterPreset>, String> {
     event_filter_preset_service(&app)?
         .read()
         .map_err(|err| err.to_string())
@@ -116,8 +117,8 @@ fn read_event_filter_preset(app: tauri::AppHandle) -> Result<Vec<EventFilterPres
 #[tauri::command]
 fn add_event_filter_preset(
     app: tauri::AppHandle,
-    preset: EventFilterPreset,
-) -> Result<Vec<EventFilterPreset>, String> {
+    preset: model::EventFilterPreset,
+) -> Result<Vec<model::EventFilterPreset>, String> {
     event_filter_preset_service(&app)?
         .add(preset)
         .map_err(|err| err.to_string())
@@ -127,8 +128,8 @@ fn add_event_filter_preset(
 fn update_event_filter_preset(
     app: tauri::AppHandle,
     id: String,
-    updated: EventFilterPreset,
-) -> Result<Vec<EventFilterPreset>, String> {
+    updated: model::EventFilterPreset,
+) -> Result<Vec<model::EventFilterPreset>, String> {
     event_filter_preset_service(&app)?
         .update(id, updated)
         .map_err(|err| err.to_string())
@@ -138,7 +139,7 @@ fn update_event_filter_preset(
 fn remove_event_filter_preset(
     app: tauri::AppHandle,
     id: String,
-) -> Result<Vec<EventFilterPreset>, String> {
+) -> Result<Vec<model::EventFilterPreset>, String> {
     event_filter_preset_service(&app)?
         .remove(id)
         .map_err(|err| err.to_string())
