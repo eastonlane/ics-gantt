@@ -137,5 +137,6 @@ async function ensureCalendarId(
   return {
     ...calendar,
     id,
+    path: '',
   };
 }
