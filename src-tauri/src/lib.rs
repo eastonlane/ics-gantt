@@ -150,9 +150,32 @@ fn get_data_directory(app: tauri::AppHandle) -> Result<String, String> {
     Ok(data_directory(&app)?.to_string_lossy().into_owned())
 }
 
+fn init_logging() -> tauri::plugin::TauriPlugin<tauri::Wry> {
+    let mut builder = tauri_plugin_log::Builder::new()
+        .clear_targets()
+        .target(
+            tauri_plugin_log::Target::new(tauri_plugin_log::TargetKind::LogDir {
+                file_name: Some("logs".into()),
+            })
+            .filter(|metadata| metadata.level() <= tauri_plugin_log::log::Level::Info),
+        )
+        .level(tauri_plugin_log::log::LevelFilter::Debug);
+
+    #[cfg(debug_assertions)]
+    {
+        builder = builder.target(
+            tauri_plugin_log::Target::new(tauri_plugin_log::TargetKind::Stdout)
+                .filter(|metadata| metadata.level() <= tauri_plugin_log::log::Level::Trace),
+        )
+    }
+
+    builder.build()
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(init_logging())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_uuid::init())
         .invoke_handler(tauri::generate_handler![
