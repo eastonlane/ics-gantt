@@ -94,8 +94,8 @@
         closeDialog();
       },
       {
-        loading: $i18n.t('calendar.add.confirm.loading'),
-        success: $i18n.t('calendar.add.confirm.success'),
+        loading: $i18n.t('calendar.add.submit.loading'),
+        success: $i18n.t('calendar.add.submit.success'),
       },
     );
   }
