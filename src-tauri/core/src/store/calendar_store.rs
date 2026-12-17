@@ -1,6 +1,7 @@
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
+use std::time::SystemTime;
 
 use crate::file_name::safe_filename;
 use crate::model::CalendarType;
@@ -63,13 +64,14 @@ impl CalendarStore {
 
     pub fn update(
         &self,
-        id: &String,
+        id: &str,
         calendar: &CalendarType,
     ) -> Result<Vec<CalendarType>, StoreError> {
         let mut calendars = self.read()?;
         for cal in calendars.iter_mut() {
             if cal.id() == id {
                 *cal = calendar.clone();
+                *cal.updated_mut() = Self::get_current_timestamp()?;
                 break;
             }
         }
@@ -112,6 +114,13 @@ impl CalendarStore {
         }
         Ok(())
     }
+
+    fn get_current_timestamp() -> Result<i64, StoreError> {
+        Ok(SystemTime::now()
+            .duration_since(SystemTime::UNIX_EPOCH)
+            .map_err(StoreError::Clock)?
+            .as_millis() as i64)
+    }
 }
 
 pub fn managed_ics_path(root: &Path, name: &str) -> PathBuf {
@@ -134,6 +143,7 @@ mod tests {
             name: name.to_owned(),
             path: format!("/calendar/{name}.ics"),
             created,
+            updated: created,
         })
     }
 
@@ -144,6 +154,7 @@ mod tests {
             path: format!("/calendar/{name}.ics"),
             url: format!("https://example.com/{name}.ics"),
             created,
+            updated: created,
             last_sync: created,
         })
     }

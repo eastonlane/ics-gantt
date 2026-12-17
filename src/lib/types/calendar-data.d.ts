@@ -45,5 +45,5 @@ export type AppIcsCalendar = AppFileCalendar | AppUrlCalendar;
 export type StoredCalendar = StoredFileCalendar | StoredUrlCalendar;
 
 type StoredCalendarInput =
-  | (Omit<StoredFileCalendar, 'id'> & { id?: string })
-  | (Omit<StoredUrlCalendar, 'id'> & { id?: string });
+  | (Omit<StoredFileCalendar, 'id', 'path'> & { id?: string })
+  | (Omit<StoredUrlCalendar, 'id', 'path'> & { id?: string });
