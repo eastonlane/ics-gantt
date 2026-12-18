@@ -5,7 +5,9 @@ import type {
   StoredCalendar,
   StoredCalendarInput,
 } from '$lib/types/calendar-data';
+import type { Result } from '$lib/types/result';
 import { newModelId } from '$lib/utils/model-id';
+import { okResult, voidOkResult } from '$lib/utils/result';
 import * as tauri from './tauri';
 import * as web from './web';
 
@@ -30,34 +32,28 @@ export async function resetStore(): Promise<void> {
 export async function addStoredCalendar(
   input: StoredCalendarInput,
   content?: number[], // only for file calendar
-): Promise<StoredCalendar[]> {
+): Promise<Result<void>> {
   const calendar = await ensureCalendarId(input);
-  let result: StoredCalendar[] = [];
   switch (getCurrentEnv()) {
     case 'tauri':
-      result = await tauri.addStoredCalendar(calendar, content);
-      break;
+      return await tauri.addStoredCalendar(calendar, content);
     case 'web':
-      result = web.addStoredCalendar(calendar);
-      break;
+      web.addStoredCalendar(calendar);
+      return voidOkResult();
   }
-  return result;
 }
 
 export async function updateStoredCalendar(
   id: string,
   value: BaseCalendar,
-): Promise<StoredCalendar[]> {
-  let result: StoredCalendar[] = [];
+): Promise<Result<void>> {
   switch (getCurrentEnv()) {
     case 'tauri':
-      result = await tauri.updateStoredCalendar(id, value);
-      break;
+      return await tauri.updateStoredCalendar(id, value);
     case 'web':
-      result = web.updateStoredCalendar(id, value);
-      break;
+      web.updateStoredCalendar(id, value);
+      return voidOkResult();
   }
-  return result;
 }
 
 /**
@@ -65,38 +61,27 @@ export async function updateStoredCalendar(
  * @param id The id of the calendar to remove
  * @returns The stored calendar list after remove
  */
-export async function removeStoredCalendar(
-  id: string,
-): Promise<StoredCalendar[]> {
-  let result: StoredCalendar[] = [];
+export async function removeStoredCalendar(id: string): Promise<Result<void>> {
   switch (getCurrentEnv()) {
     case 'tauri':
-      result = await tauri.removeStoredCalendar(id);
-      break;
+      return await tauri.removeStoredCalendar(id);
     case 'web':
-      result = web.removeStoredCalendar(id);
-      break;
+      web.removeStoredCalendar(id);
+      return voidOkResult();
   }
-  return result;
 }
 
 /**
  * load the calendar stored, containing only the metadata
  * @returns The tracked and stored calendars, without the contents
  */
-export async function loadStoredCalendars(): Promise<StoredCalendar[]> {
-  let result: StoredCalendar[];
+export async function loadStoredCalendars(): Promise<Result<StoredCalendar[]>> {
   switch (getCurrentEnv()) {
     case 'tauri':
-      result = await tauri.loadStoredCalendars();
-      break;
+      return await tauri.loadStoredCalendars();
     case 'web':
-      result = web.loadStoredCalendars();
-      break;
-    default:
-      return [];
+      return okResult(web.loadStoredCalendars());
   }
-  return result;
 }
 
 async function ensureCalendarId(

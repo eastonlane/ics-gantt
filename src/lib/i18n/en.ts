@@ -192,8 +192,16 @@ const en = {
       error: {
         duplicateName: 'A calendar with this name already exists.',
         invalidContentType: 'The URL does not return an ICS calendar.',
+        invalidURL: 'The provided URL is not valid.',
+        invalidICS: "The provided item's content isn't valid ICS.",
       },
     },
+  },
+
+  // for common errors only
+  error: {
+    unexpected: 'Unexpected error.',
+    invalidParamter: 'Required paramter not filled or unexpected error.',
   },
 
   a11y: {
