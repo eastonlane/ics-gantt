@@ -5,7 +5,7 @@
   import * as Field from '$lib/components/ui/field';
   import * as Select from '$lib/components/ui/select';
   import i18n from '$lib/i18n';
-  import { eventfilterPresetState } from '$lib/states/filter-preset';
+  import { eventFilterPresetState } from '$lib/states/filter-preset';
   import type { EventFilterPreset } from '$lib/types/filter-data';
   import type {
     CalendarIdType,
@@ -26,7 +26,7 @@
   } = $props();
 
   let applicableFilterPresetList = $derived(
-    $eventfilterPresetState.filter(({ scope }) => {
+    $eventFilterPresetState.filter(({ scope }) => {
       switch (scope.kind) {
         case 'all':
           return true;
