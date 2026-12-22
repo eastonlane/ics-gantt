@@ -1,5 +1,6 @@
 use std::time::{SystemTime, SystemTimeError};
 
+use icalendar::{Calendar, Component, DatePerhapsTime, EventLike};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -27,6 +28,8 @@ pub struct UrlCalendarStoreType {
     pub name: String,
     pub path: String,
     pub url: String,
+    pub etag: Option<String>,
+    pub hash: Option<String>,
     pub created: i64,
     pub updated: i64,
     pub last_sync: i64,
@@ -94,6 +97,96 @@ impl CalendarType {
         *self.updated_mut() = now;
         Ok(())
     }
+
+    pub fn path(&self) -> &str {
+        match self {
+            Self::File(f) => &f.path,
+            Self::Url(u) => &u.path,
+        }
+    }
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CalendarContent {
+    pub calendar_id: String,
+    pub etag: Option<String>,
+    pub hash: Option<String>,
+    pub created: i64,
+    pub updated: i64,
+    pub last_sync: Option<i64>,
+    pub content: Vec<u8>,
+}
+
+impl CalendarContent {
+    pub fn from_calnedar(cal: &CalendarType, content: Vec<u8>) -> CalendarContent {
+        match cal {
+            CalendarType::File(f) => CalendarContent {
+                calendar_id: f.id.clone(),
+                etag: None,
+                hash: None,
+                content,
+                created: f.created,
+                updated: f.updated,
+                last_sync: None,
+            },
+            CalendarType::Url(u) => CalendarContent {
+                calendar_id: u.id.clone(),
+                etag: u.etag.clone(),
+                hash: u.hash.clone(),
+                content,
+                created: u.created,
+                updated: u.updated,
+                last_sync: Some(u.last_sync),
+            },
+        }
+    }
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct IcsEvent {
+    pub uid: String,
+    pub summary: Option<String>,
+    pub start: String,
+    pub end: String,
+    pub description: Option<String>,
+    pub categories: Option<Vec<String>>,
+}
+
+impl IcsEvent {
+    pub fn from_ics_calendar(calendar: &Calendar) -> Vec<IcsEvent> {
+        calendar
+            .events()
+            .map(|ev| IcsEvent {
+                uid: ev.get_uid().unwrap_or_default().to_string(),
+                summary: ev.get_summary().map(|s| s.to_string()),
+                start: ev
+                    .get_start()
+                    .map(Self::convert_calendar_datetime)
+                    .unwrap_or("".into()),
+                end: ev
+                    .get_end()
+                    .map(Self::convert_calendar_datetime)
+                    .unwrap_or("".into()),
+                categories: ev.get_categories(),
+                description: ev.get_description().map(|s| s.to_string()),
+            })
+            .collect()
+    }
+
+    pub fn convert_calendar_datetime(t: DatePerhapsTime) -> String {
+        match t {
+            icalendar::DatePerhapsTime::DateTime(dt) => match dt {
+                icalendar::CalendarDateTime::Floating(dt) => dt.to_string(),
+                icalendar::CalendarDateTime::Utc(dt) => dt.to_string(),
+                icalendar::CalendarDateTime::WithTimezone { date_time, tzid } => {
+                    format!("{}-{}", date_time.to_string(), tzid)
+                }
+            },
+            icalendar::DatePerhapsTime::Date(date) => date.to_string(),
+        }
+    }
 }
 
 #[cfg(test)]
@@ -146,6 +239,8 @@ mod tests {
             name: String::from("test"),
             path: String::from("test"),
             url: String::from("test"),
+            etag: Some(String::from("test-etag")),
+            hash: Some(String::from("test-hash")),
             created: now,
             updated: now,
             last_sync: now,
@@ -181,6 +276,8 @@ mod tests {
             name: String::from("test"),
             path: String::from("test"),
             url: String::from("test"),
+            etag: Some(String::from("test-etag")),
+            hash: Some(String::from("test-hash")),
             created: now,
             updated: now,
             last_sync: now,

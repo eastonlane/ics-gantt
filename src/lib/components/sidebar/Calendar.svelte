@@ -20,7 +20,6 @@
   import { Eye, EyeOff } from '@lucide/svelte';
   import Plus from '@lucide/svelte/icons/plus';
   import { toast } from 'svelte-sonner';
-  import { convertIcsCalendar } from 'ts-ics';
 
   let dialogOpen = $state(false);
   let calendarNameList = $derived($appCalendarState.map((x) => x.name));
@@ -79,19 +78,15 @@
     toast.promise(
       async () => {
         const contents = await file.arrayBuffer();
-        const icsCalendar = convertIcsCalendar(
-          undefined,
-          new TextDecoder().decode(contents),
-        );
         const now = new Date().getTime();
-        const path = await CalendarStore.saveIcsContents(name, contents);
         await CalendarStore.addStoredCalendar(
           {
             type: 'file',
             name,
             created: now,
             updated: now,
-          }
+          },
+          [...new Uint8Array(contents)],
         ).then(rebuildCalendarData);
         closeDialog();
       },
@@ -138,6 +133,7 @@
         name,
         url,
         created: new Date().getTime(),
+        updated: new Date().getTime(),
         lastSync: new Date().getTime(),
       })
         .then(rebuildCalendarData)
@@ -161,7 +157,7 @@
         </Dialog.Trigger>
       </Sidebar.GroupAction>
       <Sidebar.Menu>
-        {#each $appCalendarState as { id, name, icsCalendar, ...restProps } (id)}
+        {#each $appCalendarState as { id, name, ...restProps } (id)}
           {@const isVisible = !!selectedCalendarList.find((x) => x === id)}
           <Sidebar.MenuSub>
             <!-- <Sidebar.GroupAction /> -->
