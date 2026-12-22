@@ -16,10 +16,12 @@
   } from '$lib/states/calendar';
   import { CalendarStore } from '$lib/stores';
   import { copyToClipBoard } from '$lib/utils/clipboard';
+  import { throwErrCodeIfAny } from '$lib/utils/result';
   import { toastPromiseAsync } from '$lib/utils/toast';
   import { Eye, EyeOff } from '@lucide/svelte';
   import Plus from '@lucide/svelte/icons/plus';
   import { toast } from 'svelte-sonner';
+  import { ErrorKey } from '../constants/ipc-response';
 
   let dialogOpen = $state(false);
   let calendarNameList = $derived($appCalendarState.map((x) => x.name));
@@ -55,12 +57,17 @@
     if (isSubmitting) return;
     isSubmitting = true;
     toast.promise(
-      CalendarStore.removeStoredCalendar(id)
-        .then(rebuildCalendarData)
-        .finally(() => (isSubmitting = false)),
+      (async () => {
+        const result = await CalendarStore.removeStoredCalendar(id);
+        if (!result.ok) {
+          throw result.err?.code ?? result.err?.msg;
+        }
+        rebuildCalendarData();
+      })().finally(() => (isSubmitting = false)),
       {
         loading: $i18n.t('calendar.remove.loading'),
         success: $i18n.t('calendar.remove.success'),
+        error: toToastErr,
       },
     );
   }
@@ -76,10 +83,10 @@
 
     isSubmitting = true;
     toast.promise(
-      async () => {
+      (async () => {
         const contents = await file.arrayBuffer();
         const now = new Date().getTime();
-        await CalendarStore.addStoredCalendar(
+        const result = await CalendarStore.addStoredCalendar(
           {
             type: 'file',
             name,
@@ -87,12 +94,17 @@
             updated: now,
           },
           [...new Uint8Array(contents)],
-        ).then(rebuildCalendarData);
+        );
+        if (!result.ok) {
+          throw result.err?.code ?? result.err?.msg;
+        }
+        rebuildCalendarData();
         closeDialog();
-      },
+      })().finally(() => (isSubmitting = false)),
       {
         loading: $i18n.t('calendar.add.submit.loading'),
         success: $i18n.t('calendar.add.submit.success'),
+        error: toToastErr,
       },
     );
   }
@@ -128,22 +140,46 @@
 
     isSubmitting = true;
     toast.promise(
-      CalendarStore.addStoredCalendar({
-        type: 'url',
-        name,
-        url,
-        created: new Date().getTime(),
-        updated: new Date().getTime(),
-        lastSync: new Date().getTime(),
-      })
-        .then(rebuildCalendarData)
-        .then(closeDialog)
-        .finally(() => (isSubmitting = false)),
+      (async () => {
+        const result = await CalendarStore.addStoredCalendar({
+          type: 'url',
+          name,
+          url,
+          created: new Date().getTime(),
+          updated: new Date().getTime(),
+          lastSync: new Date().getTime(),
+        });
+        throwErrCodeIfAny(result);
+        rebuildCalendarData();
+        closeDialog();
+      })().finally(() => (isSubmitting = false)),
       {
         loading: $i18n.t('calendar.add.submit.loading'),
         success: $i18n.t('calendar.add.submit.success'),
+        error: toToastErr,
       },
     );
+  }
+
+  function toToastErr(err: unknown): string {
+    if (typeof err === 'string') {
+      return translateErrorKey(err);
+    }
+    return $i18n.t('error.unexpected');
+  }
+
+  export function translateErrorKey(err: string): string {
+    switch (err) {
+      case ErrorKey.Unexpected:
+        return $i18n.t('error.unexpected');
+      case ErrorKey.InvalidParamter:
+        return $i18n.t('error.invalidParamter');
+      case ErrorKey.InvalidURL:
+        return $i18n.t('calendar.add.error.invalidURL');
+      case ErrorKey.InvalidICS:
+        return $i18n.t('calendar.add.error.invalidICS');
+    }
+    return err;
   }
 </script>
 

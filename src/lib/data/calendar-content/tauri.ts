@@ -6,8 +6,11 @@ import { convertIcsCalendar } from 'ts-ics';
 export async function loadCalendarContent(
   calendar: AppIcsCalendar,
 ): Promise<void> {
-  const storedContent =
-    await CalendarContentStore.tauri.readCalendarContent(calendar);
+  const result = await CalendarContentStore.tauri.readCalendarContent(calendar);
+  if (!result.ok) {
+    return;
+  }
+  const storedContent = result.data;
   if (storedContent) {
     const events =
       convertIcsCalendar(

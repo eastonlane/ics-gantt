@@ -1,36 +1,43 @@
 import type { BaseCalendar, StoredCalendar } from '$lib/types/calendar-data';
+import type { IpcResponse } from '$lib/types/ipc-reponse';
+import type { Result } from '$lib/types/result';
+import { fromIpcResponse } from '$lib/utils/result';
 import { invoke } from '@tauri-apps/api/core';
 
 export async function resetStore(): Promise<void> {
   return invoke<void>('reset_calendar_data');
 }
 
-export function addStoredCalendar(
+export async function addStoredCalendar(
   calendar: StoredCalendar,
   content?: number[],
-): Promise<StoredCalendar[]> {
-  return invoke<StoredCalendar[]>('add_calendar', {
+): Promise<Result<void>> {
+  const resp = await invoke<IpcResponse<void>>('add_calendar', {
     calendar,
     content,
   });
+  return fromIpcResponse<void>(resp);
 }
 
-export function removeStoredCalendar(id: string): Promise<StoredCalendar[]> {
-  return invoke<StoredCalendar[]>('remove_calendar', {
+export async function removeStoredCalendar(id: string): Promise<Result<void>> {
+  const resp = await invoke<IpcResponse<void>>('remove_calendar', {
     id,
   });
+  return fromIpcResponse(resp);
 }
 
 export async function updateStoredCalendar(
   id: string,
   value: BaseCalendar,
-): Promise<StoredCalendar[]> {
-  return invoke<StoredCalendar[]>('update_calendar', {
+): Promise<Result<void>> {
+  const resp = await invoke<IpcResponse<void>>('update_calendar', {
     id,
     calendar: value,
   });
+  return fromIpcResponse(resp);
 }
 
-export function loadStoredCalendars(): Promise<StoredCalendar[]> {
-  return invoke<StoredCalendar[]>('list_calendars');
+export async function loadStoredCalendars(): Promise<Result<StoredCalendar[]>> {
+  const resp = await invoke<IpcResponse<StoredCalendar[]>>('list_calendars');
+  return fromIpcResponse(resp);
 }

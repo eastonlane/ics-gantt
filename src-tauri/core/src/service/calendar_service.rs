@@ -7,6 +7,7 @@ use crate::model::{
     CacheStatus, CalendarContent, CalendarContentTrackingInfo, CalendarType, IcsEvent,
 };
 use crate::service::ServiceError;
+use crate::service::error::BusinessErrorCode;
 use crate::store::CalendarStore;
 
 #[derive(Debug, Clone)]
@@ -42,7 +43,10 @@ impl CalendarService {
         match calendar {
             CalendarType::File(ref mut f) => {
                 let Some(calendar_content) = content else {
-                    return Err(ServiceError::InvalidContent);
+                    return Err(ServiceError::BusinessError {
+                        code: BusinessErrorCode::InvalidParamter,
+                        msg: Some("no paramter `file`".into()),
+                    });
                 };
                 f.path = self
                     .store
@@ -112,7 +116,10 @@ impl CalendarService {
             let content = self.store.read_ics(c.path()).map_err(ServiceError::Store)?;
             return Ok(CalendarContent::from_calnedar(c, content));
         }
-        Err(ServiceError::NotFound)
+        Err(ServiceError::BusinessError {
+            code: BusinessErrorCode::NotFound,
+            msg: None,
+        })
     }
 
     pub fn remove_ics(&self, file_name: &str) -> Result<(), ServiceError> {
@@ -124,10 +131,16 @@ impl CalendarService {
     async fn sync_calendar(&self, calendar_id: &str) -> Result<(), ServiceError> {
         let calendar_list = self.store.read().map_err(ServiceError::Store)?;
         let Some(calendar) = calendar_list.iter().find(|c| c.id().eq(calendar_id)) else {
-            return Err(ServiceError::NotFound);
+            return Err(ServiceError::BusinessError {
+                code: BusinessErrorCode::NotFound,
+                msg: None,
+            });
         };
         let CalendarType::Url(calendar) = calendar else {
-            return Err(ServiceError::NotFound);
+            return Err(ServiceError::BusinessError {
+                code: BusinessErrorCode::NotFound,
+                msg: None,
+            });
         };
 
         let tracking_info = Self::get_calendar_with_tracking_info(
@@ -159,24 +172,31 @@ impl CalendarService {
     ) -> Result<CalendarContentTrackingInfo, ServiceError> {
         let is_ics_content = api::is_content_type_ics(url)
             .await
-            .map_err(ServiceError::API)?;
+            .map_err(ServiceError::from)?;
         if !is_ics_content {
-            return Err(ServiceError::InvalidUrl);
+            return Err(ServiceError::BusinessError {
+                code: BusinessErrorCode::InvalidURL,
+                msg: Some("IMIE type mismatches".into()),
+            });
         }
 
         let mut content_tracking_info = api::get_ics_from_url(url, etag)
             .await
-            .map_err(ServiceError::API)?;
+            .map_err(ServiceError::from)?;
 
         if matches!(content_tracking_info.cache_status, CacheStatus::NotModify) {
             return Ok(content_tracking_info);
         }
 
         if content_tracking_info.etag.is_none() {
-            let calendar: Calendar = content_tracking_info
-                .body
-                .parse()
-                .map_err(|_| ServiceError::ICSParsing)?;
+            let calendar: Calendar =
+                content_tracking_info
+                    .body
+                    .parse()
+                    .map_err(|_| ServiceError::BusinessError {
+                        code: BusinessErrorCode::InvalidICS,
+                        msg: Some("fail during parsing ICS file".into()),
+                    })?;
             let events = IcsEvent::from_ics_calendar(&calendar);
             let json = serde_json::to_vec(&events).map_err(ServiceError::Json)?;
             let content_hash = format!("{:02X}", crate::hash::fnv1a_64(&json));
@@ -241,7 +261,9 @@ mod tests {
 
         mock_preflight.assert_calls(1);
         mock_content.assert_calls(0);
-        assert_matches!(res, Err(err) if matches!(err, ServiceError::InvalidUrl) )
+        assert_matches!(res, Err(_));
+        let err = res.unwrap_err();
+        assert_matches!(err, ServiceError::BusinessError { code, msg: _ } if matches!(code, BusinessErrorCode::InvalidURL))
     }
 
     #[tokio::test]

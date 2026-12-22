@@ -188,8 +188,16 @@ const zhCN = {
       error: {
         duplicateName: '已存在同名日历。',
         invalidContentType: '该网址未返回 ICS 日历。',
+        invalidURL: '给定的链接无效。',
+        invalidICS: '解析 ICS 失败，请检查内容的有效性。',
       },
     },
+  },
+
+  // for common errors only
+  error: {
+    unexpected: '未知异常。',
+    invalidParamter: '必填参数不完整或是未知异常。',
   },
 
   a11y: {

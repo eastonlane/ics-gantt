@@ -7,7 +7,7 @@
   import { rebuildFilterPresetData } from '$lib/data';
   import i18n from '$lib/i18n';
   import { appCalendarState } from '$lib/states/calendar';
-  import { eventfilterPresetState } from '$lib/states/filter-preset';
+  import { eventFilterPresetState } from '$lib/states/filter-preset';
   import { FilterPresetStore } from '$lib/stores';
   import type { EventFilterMetadataUnion } from '$lib/types/ics-event-filter';
   import type { SupportedLocale } from '$lib/types/locale';
@@ -39,7 +39,7 @@
     $appCalendarState.find((x) => x.id === targetCalendarId)?.name,
   );
   let filterPresetNames = $derived(
-    $eventfilterPresetState.reduce(
+    $eventFilterPresetState.reduce(
       (cur, val) => cur.add(val.name),
       new Set<string>(),
     ),

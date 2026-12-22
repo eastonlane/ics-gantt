@@ -1,4 +1,4 @@
-import { eventfilterPresetState } from '$lib/states/filter-preset';
+import { eventFilterPresetState } from '$lib/states/filter-preset';
 import { FilterPresetStore } from '$lib/stores';
 
 /**
@@ -6,6 +6,6 @@ import { FilterPresetStore } from '$lib/stores';
  */
 export async function rebuildFilterPresetData() {
   await FilterPresetStore.readFilters().then((x) => {
-    eventfilterPresetState.set(x);
+    eventFilterPresetState.set(x);
   });
 }
