@@ -164,6 +164,9 @@ const en = {
     filterDescriberCard: {
       tittle: 'Event Filters Preview',
     },
+    dataTableFilter: {
+      clear: 'Clear filters',
+    },
   },
 
   calendar: {
@@ -221,6 +224,19 @@ const en = {
   error: {
     unexpected: 'Unexpected error.',
     invalidParamter: 'Required paramter not filled or unexpected error.',
+  },
+
+  comp: {
+    dataTable: {
+      pagination: {
+        pageDescription:
+          '{{from}}-{{to}} of {{totalCount}} · page {{page}} of {{totalPageCount}}',
+        label: {
+          previous: 'Previous',
+          next: 'Next',
+        },
+      },
+    },
   },
 
   a11y: {

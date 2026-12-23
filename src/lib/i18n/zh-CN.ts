@@ -160,6 +160,9 @@ const zhCN = {
     filterDescriberCard: {
       tittle: '预览事件筛选条件',
     },
+    dataTableFilter: {
+      clear: '清空过滤器',
+    },
   },
 
   calendar: {
@@ -216,6 +219,19 @@ const zhCN = {
   error: {
     unexpected: '未知异常。',
     invalidParamter: '必填参数不完整或是未知异常。',
+  },
+
+  comp: {
+    dataTable: {
+      pagination: {
+        pageDescription:
+          '{{from}}-{{to}}/共{{totalCount}}条 · {{page}}/{{totalPageCount}}页',
+        label: {
+          previous: '上一页',
+          next: '下一页',
+        },
+      },
+    },
   },
 
   a11y: {
