@@ -26,3 +26,11 @@ export async function readFilters(): Promise<Result<EventFilterPreset[]>> {
   );
   return fromIpcResponse(resp);
 }
+
+export async function removeFilters(idList: string[]): Promise<Result<void>> {
+  const resp = await invoke<IpcResponse<void>>(
+    'remove_many_event_filter_preset',
+    { id_list: idList },
+  );
+  return fromIpcResponse(resp);
+}

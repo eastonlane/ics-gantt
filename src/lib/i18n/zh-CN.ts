@@ -206,6 +206,17 @@ const zhCN = {
     invalidParamter: '必填参数不完整或是未知异常。',
   },
 
+  comp: {
+    dataTable: {
+      pagination: {
+        label: {
+          previous: '上一页',
+          next: '下一页',
+        },
+      },
+    },
+  },
+
   a11y: {
     close: '关闭',
     toggleSidebar: '切换侧边栏',

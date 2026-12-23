@@ -18,3 +18,15 @@ export function readFilters(): EventFilterPreset[] {
   }
   return JSON.parse(stored);
 }
+
+export function removeFilters(idList: string[]): void {
+  const stored = localStorage.getItem(filterStorageKey);
+  if (!stored?.length) {
+    return;
+  }
+  const list: EventFilterPreset[] = JSON.parse(stored);
+  localStorage.setItem(
+    filterStorageKey,
+    JSON.stringify(list.filter((x) => !idList.includes(x.id))),
+  );
+}

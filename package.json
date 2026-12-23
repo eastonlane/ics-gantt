@@ -23,6 +23,7 @@
     "@svar-ui/svelte-core": "^2.6.2",
     "@svar-ui/svelte-gantt": "^2.8.2",
     "@tanstack/svelte-pacer": "^0.2.0",
+    "@tanstack/svelte-table": "^9.3.7",
     "@tauri-apps/api": "^2",
     "@tauri-apps/plugin-clipboard-manager": "^2.5.0",
     "@tauri-apps/plugin-http": "^2.8.3",

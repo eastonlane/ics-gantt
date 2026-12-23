@@ -45,3 +45,12 @@ export async function readFilters(): Promise<Result<EventFilterPreset[]>> {
       return await tauri.readFilters();
   }
 }
+
+export async function removeFilters(idList: string[]): Promise<Result<void>> {
+  switch (getCurrentEnv()) {
+    case 'web':
+      return okResult(web.removeFilters(idList));
+    case 'tauri':
+      return await tauri.removeFilters(idList);
+  }
+}

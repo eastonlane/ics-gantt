@@ -50,7 +50,7 @@ impl EventFilterPresetService {
         Ok(())
     }
 
-    pub fn remove(&self, id: String) -> Result<(), ServiceError> {
-        return self.store.remove(id).map_err(ServiceError::Store);
+    pub fn remove_many(&self, id_list: Vec<String>) -> Result<(), ServiceError> {
+        return self.store.remove_many(id_list).map_err(ServiceError::Store);
     }
 }

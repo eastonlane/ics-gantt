@@ -160,10 +160,10 @@ fn update_event_filter_preset(
 }
 
 #[tauri::command]
-fn remove_event_filter_preset(app: tauri::AppHandle, id: String) -> IpcResponse<()> {
+fn remove_many_event_filter_preset(app: tauri::AppHandle, id_list: Vec<String>) -> IpcResponse<()> {
     wrap_response(|| {
         event_filter_preset_service(&app)?
-            .remove(id)
+            .remove_many(id_list)
             .map_err(IpcError::from)
     })
 }
@@ -254,7 +254,7 @@ pub fn run() {
             read_event_filter_preset,
             add_event_filter_preset,
             update_event_filter_preset,
-            remove_event_filter_preset,
+            remove_many_event_filter_preset,
             get_data_directory
         ])
         .run(tauri::generate_context!())

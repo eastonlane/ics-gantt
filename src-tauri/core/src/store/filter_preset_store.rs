@@ -65,13 +65,52 @@ impl EventFilterPresetStore {
         Ok(())
     }
 
-    pub fn remove(&self, id: String) -> Result<(), StoreError> {
+    pub fn remove_many(&self, id_list: Vec<String>) -> Result<(), StoreError> {
         let preset_list: Vec<_> = self
             .read()?
             .into_iter()
-            .filter(|preset| preset.id != id)
+            .filter(|preset| !id_list.contains(&preset.id))
             .collect();
         self.write(&preset_list)?;
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    use crate::model::EventFilterScope;
+
+    #[test]
+    fn remove_many_delelte_all_matched() {
+        let temp_dir = tempfile::tempdir().unwrap();
+        let store = EventFilterPresetStore::new(temp_dir.as_ref());
+        let data_path = store.store_file_path();
+        let new_test_preset = |id: &str| EventFilterPreset {
+            id: id.into(),
+            name: "test-name".into(),
+            created: 0,
+            updated: 0,
+            scope: EventFilterScope::All,
+            filters: vec![],
+        };
+        let stored_presets = vec![
+            new_test_preset("id1"),
+            new_test_preset("id2"),
+            new_test_preset("id3"),
+        ];
+        let json = serde_json::to_string_pretty(&stored_presets).unwrap();
+        fs::write(&data_path, json).unwrap();
+
+        let calendar_to_remove_id_list = vec!["id2".into(), "id4".into()];
+        store
+            .remove_many(calendar_to_remove_id_list.clone())
+            .unwrap();
+
+        let expected_list: Vec<_> = stored_presets.iter().filter(|p| !p.id.eq("id2")).collect();
+        let expected_json = serde_json::to_string_pretty(&expected_list).unwrap();
+        let actual_json = fs::read_to_string(&data_path).unwrap();
+        assert_eq!(actual_json, expected_json);
     }
 }

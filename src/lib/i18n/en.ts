@@ -102,6 +102,9 @@ const en = {
   },
 
   filterPreset: {
+    preview: {
+      tittle: 'Previewing filters from preset {{name, bold}}',
+    },
     save: {
       'trigger.label': 'Save Preset',
       name: {
@@ -211,6 +214,19 @@ const en = {
     invalidParamter: 'Required paramter not filled or unexpected error.',
   },
 
+  comp: {
+    dataTable: {
+      pagination: {
+        pageDescription:
+          '{{from}}-{{to}} of {{totalCount}} · page {{page}} of {{totalPageCount}}',
+        label: {
+          previous: 'Previous',
+          next: 'Next',
+        },
+      },
+    },
+  },
+
   a11y: {
     close: 'Close',
     toggleSidebar: 'Toggle sidebar',
@@ -233,6 +249,83 @@ const en = {
       remainingHours_one: '{{count}} hour',
       remainingHours_other: '{{count}} hours',
       description: 'Description',
+    },
+  },
+
+  data: {
+    heading: {
+      calendar: 'Calendar Data List',
+      filterPreset: 'Event Filter Preset Data List',
+    },
+    calendar: {
+      filter: {
+        placeholder: 'Filter name',
+      },
+      columns: {
+        name: 'Name',
+        type: 'Calendar Type',
+        createTime: 'Create Time',
+        syncTime: 'Last Sync Time',
+        url: 'URL',
+      },
+      actions: {
+        openMenu: 'Open Menu',
+        add: { label: 'Add Calendar' },
+        rename: {
+          label: 'Rename',
+          loading: 'Renaming calendar...',
+          sucess: 'Calendar is renamed successfully.',
+        },
+        delete: {
+          label: 'Delete',
+          loading: 'Deleting calendar...',
+          success: 'Calendar is deleted successfully.',
+        },
+        sync: {
+          label: 'Sync now',
+          loading: 'Syncing calendars...',
+          success: 'Success syncing.',
+        },
+      },
+      typeName: {
+        url: 'URL',
+        file: 'File',
+      },
+    },
+    filterPreset: {
+      filter: {
+        placeholder: 'Filter name',
+      },
+      scopeDescriber: {
+        all: 'All calendars',
+        calendarSingle: 'Scoped to calendar {{calendarName, bold}}',
+      },
+      columns: {
+        name: 'Name',
+        createTime: 'Create Time',
+        scope: 'Filter Preset Scope',
+      },
+      actions: {
+        openMenu: 'Open Menu',
+        prune: {
+          label: 'Prune orphan presets',
+          loading: 'Deleting orphan presets...',
+          success: 'All orphan preset(s) are deleted.',
+        },
+        rename: {
+          label: 'Rename',
+          loading: 'Renaming filter preset...',
+          sucess: 'Filter preset is renamed successfully.',
+        },
+        delete: {
+          label: 'Delete',
+          loading: 'Deleting filter preset...',
+          success: 'Filter preset is deleted successfully.',
+        },
+        preview: {
+          label: 'Preview filters',
+        },
+      },
     },
   },
 } as const;
