@@ -48,6 +48,16 @@ impl CalendarService {
                         msg: Some("no paramter `file`".into()),
                     });
                 };
+                let _: Calendar = String::from_utf8(calendar_content.clone())
+                    .map_err(|_| ServiceError::BusinessError {
+                        code: BusinessErrorCode::InvalidICS,
+                        msg: Some("fail when decoding in UTF-8".into()),
+                    })?
+                    .parse()
+                    .map_err(|_| ServiceError::BusinessError {
+                        code: BusinessErrorCode::InvalidICS,
+                        msg: Some("fail during parsing ICS file".into()),
+                    })?;
                 f.path = self
                     .store
                     .save_ics(&f.id, &calendar_content)
