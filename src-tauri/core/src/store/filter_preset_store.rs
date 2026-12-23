@@ -47,18 +47,14 @@ impl EventFilterPresetStore {
         fs::rename(&temporary_path, path).map_err(StoreError::Io)
     }
 
-    pub fn add(&self, preset: EventFilterPreset) -> Result<Vec<EventFilterPreset>, StoreError> {
+    pub fn add(&self, preset: EventFilterPreset) -> Result<(), StoreError> {
         let mut preset_list = self.read()?;
         preset_list.push(preset.clone());
         self.write(&preset_list)?;
-        Ok(preset_list)
+        Ok(())
     }
 
-    pub fn update(
-        &self,
-        id: &String,
-        updated: EventFilterPreset,
-    ) -> Result<Vec<EventFilterPreset>, StoreError> {
+    pub fn update(&self, id: &String, updated: EventFilterPreset) -> Result<(), StoreError> {
         let mut preset_list = self.read()?;
         for preset in preset_list.iter_mut() {
             if preset.id.eq(id) {
@@ -66,16 +62,16 @@ impl EventFilterPresetStore {
             }
         }
         self.write(&preset_list)?;
-        Ok(preset_list)
+        Ok(())
     }
 
-    pub fn remove(&self, id: String) -> Result<Vec<EventFilterPreset>, StoreError> {
+    pub fn remove(&self, id: String) -> Result<(), StoreError> {
         let preset_list: Vec<_> = self
             .read()?
             .into_iter()
             .filter(|preset| preset.id != id)
             .collect();
         self.write(&preset_list)?;
-        Ok(preset_list)
+        Ok(())
     }
 }

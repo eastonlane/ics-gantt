@@ -38,7 +38,7 @@ impl CalendarService {
         &self,
         mut calendar: CalendarType,
         content: Option<Vec<u8>>,
-    ) -> Result<Vec<CalendarType>, ServiceError> {
+    ) -> Result<(), ServiceError> {
         calendar.init().map_err(ServiceError::Clock)?;
         match calendar {
             CalendarType::File(ref mut f) => {
@@ -75,26 +75,19 @@ impl CalendarService {
         self.store.read().map_err(ServiceError::Store)
     }
 
-    pub fn update_calendar(
-        &self,
-        id: &str,
-        update: &CalendarType,
-    ) -> Result<Vec<CalendarType>, ServiceError> {
+    pub fn update_calendar(&self, id: &str, update: &CalendarType) -> Result<(), ServiceError> {
         let mut calendar_list = self.store.read().map_err(ServiceError::Store)?;
-
         if let Some(calendar) = calendar_list.iter_mut().find(|x| x.id().eq(id)) {
             // Fileds support updating
             *calendar.name_mut() = update.name().into();
-            return self
-                .store
+            self.store
                 .update(id, &calendar)
-                .map_err(ServiceError::Store);
+                .map_err(ServiceError::Store)?;
         }
-
-        self.store.read().map_err(ServiceError::Store)
+        Ok(())
     }
 
-    pub fn remove_calendar(&self, id: &str) -> Result<Vec<CalendarType>, ServiceError> {
+    pub fn remove_calendar(&self, id: &str) -> Result<(), ServiceError> {
         self.store.remove_ics(id).map_err(ServiceError::Store)?;
         self.store.remove_calendar(id).map_err(ServiceError::Store)
     }

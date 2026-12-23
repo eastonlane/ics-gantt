@@ -1,32 +1,28 @@
 import type { EventFilterPreset } from '$lib/types/filter-data';
 import type { IpcResponse } from '$lib/types/ipc-reponse';
+import type { Result } from '$lib/types/result';
+import { fromIpcResponse } from '$lib/utils/result';
 import { invoke } from '@tauri-apps/api/core';
 
-export async function resetStore() {
-  const resp = await invoke<IpcResponse<EventFilterPreset[]>>(
+export async function resetStore(): Promise<Result<void>> {
+  const resp = await invoke<IpcResponse<void>>(
     'reset_event_filter_preset_data',
   );
-  if (!resp.ok) {
-    throw resp.error;
-  }
+  return fromIpcResponse(resp);
 }
 
-export async function saveFilters(preset: EventFilterPreset) {
-  const resp = await invoke<IpcResponse<EventFilterPreset[]>>(
-    'add_event_filter_preset',
-    { preset },
-  );
-  if (!resp.ok) {
-    throw resp.error;
-  }
+export async function saveFilters(
+  preset: EventFilterPreset,
+): Promise<Result<void>> {
+  const resp = await invoke<IpcResponse<void>>('add_event_filter_preset', {
+    preset,
+  });
+  return fromIpcResponse(resp);
 }
 
-export async function readFilters(): Promise<EventFilterPreset[]> {
+export async function readFilters(): Promise<Result<EventFilterPreset[]>> {
   const resp = await invoke<IpcResponse<EventFilterPreset[]>>(
     'read_event_filter_preset',
   );
-  if (!resp.ok) {
-    throw resp.error;
-  }
-  return resp.data;
+  return fromIpcResponse(resp);
 }

@@ -4,8 +4,10 @@ import type { Result } from '$lib/types/result';
 import { fromIpcResponse } from '$lib/utils/result';
 import { invoke } from '@tauri-apps/api/core';
 
-export async function resetStore(): Promise<void> {
-  return invoke<void>('reset_calendar_data');
+export async function resetStore(): Promise<Result<void>> {
+  return fromIpcResponse(
+    await invoke<IpcResponse<void>>('reset_calendar_data'),
+  );
 }
 
 export async function addStoredCalendar(

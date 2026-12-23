@@ -2,11 +2,11 @@ import type { EventFilterPreset } from '$lib/types/filter-data';
 
 const filterStorageKey = 'filters';
 
-export async function resetStore() {
+export function resetStore(): void {
   localStorage.removeItem(filterStorageKey);
 }
 
-export async function saveFilters(filterPreset: EventFilterPreset) {
+export function saveFilters(filterPreset: EventFilterPreset): void {
   const filterPresets = [...readFilters(), filterPreset];
   localStorage.setItem(filterStorageKey, JSON.stringify(filterPresets));
 }

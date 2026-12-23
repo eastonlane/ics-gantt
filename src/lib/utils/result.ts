@@ -58,12 +58,6 @@ export function throwErrCodeIfAny<T>(
   return true;
 }
 
-export function voidOkResult(): Result<void> {
-  return {
-    ok: true,
-    data: undefined,
-  };
-}
 export function okResult<T>(data: T): Result<T> {
   return {
     ok: true,

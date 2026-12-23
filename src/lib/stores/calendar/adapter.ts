@@ -7,27 +7,25 @@ import type {
 } from '$lib/types/calendar-data';
 import type { Result } from '$lib/types/result';
 import { newModelId } from '$lib/utils/model-id';
-import { okResult, voidOkResult } from '$lib/utils/result';
+import { okResult } from '$lib/utils/result';
 import * as tauri from './tauri';
 import * as web from './web';
 
 /**
  * Reset the store data, including the calendar metadata and managed ICS file(tauri mode).
- * @returns nothing
  */
-export async function resetStore(): Promise<void> {
+export async function resetStore(): Promise<Result<void>> {
   switch (getCurrentEnv()) {
     case 'tauri':
       return await tauri.resetStore();
     case 'web':
-      return web.resetStore();
+      return okResult(web.resetStore());
   }
 }
 
 /**
  * add a new calendar to the store
  * @param input the calendare to added, allow no calendar id
- * @returns the stored calendar list after this action
  */
 export async function addStoredCalendar(
   input: StoredCalendarInput,
@@ -38,8 +36,7 @@ export async function addStoredCalendar(
     case 'tauri':
       return await tauri.addStoredCalendar(calendar, content);
     case 'web':
-      web.addStoredCalendar(calendar);
-      return voidOkResult();
+      return okResult(web.addStoredCalendar(calendar));
   }
 }
 
@@ -51,23 +48,20 @@ export async function updateStoredCalendar(
     case 'tauri':
       return await tauri.updateStoredCalendar(id, value);
     case 'web':
-      web.updateStoredCalendar(id, value);
-      return voidOkResult();
+      return okResult(web.updateStoredCalendar(id, value));
   }
 }
 
 /**
  * Remove a calendar with the given id
  * @param id The id of the calendar to remove
- * @returns The stored calendar list after remove
  */
 export async function removeStoredCalendar(id: string): Promise<Result<void>> {
   switch (getCurrentEnv()) {
     case 'tauri':
       return await tauri.removeStoredCalendar(id);
     case 'web':
-      web.removeStoredCalendar(id);
-      return voidOkResult();
+      return okResult(web.removeStoredCalendar(id));
   }
 }
 
