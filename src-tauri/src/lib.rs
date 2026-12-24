@@ -59,7 +59,7 @@ async fn add_calendar(
     app: tauri::AppHandle,
     calendar: model::CalendarType,
     content: Option<Vec<u8>>,
-) -> IpcResponse<Vec<model::CalendarType>> {
+) -> IpcResponse<()> {
     wrap_response_async(async || {
         calendar_service(&app)?
             .add_calendar(calendar, content)
@@ -85,7 +85,7 @@ fn update_calendar(
     app: tauri::AppHandle,
     id: String,
     calendar: model::CalendarType,
-) -> IpcResponse<Vec<model::CalendarType>> {
+) -> IpcResponse<()> {
     wrap_response(|| {
         calendar_service(&app)?
             .update_calendar(&id, &calendar)
@@ -94,7 +94,7 @@ fn update_calendar(
 }
 
 #[tauri::command]
-fn remove_calendar(app: tauri::AppHandle, id: String) -> IpcResponse<Vec<model::CalendarType>> {
+fn remove_calendar(app: tauri::AppHandle, id: String) -> IpcResponse<()> {
     wrap_response(|| {
         calendar_service(&app)?
             .remove_calendar(&id)
@@ -138,7 +138,7 @@ fn read_event_filter_preset(app: tauri::AppHandle) -> IpcResponse<Vec<model::Eve
 fn add_event_filter_preset(
     app: tauri::AppHandle,
     preset: model::EventFilterPreset,
-) -> IpcResponse<Vec<model::EventFilterPreset>> {
+) -> IpcResponse<()> {
     wrap_response(|| {
         event_filter_preset_service(&app)?
             .add(preset)
@@ -151,7 +151,7 @@ fn update_event_filter_preset(
     app: tauri::AppHandle,
     id: String,
     preset: model::EventFilterPreset,
-) -> IpcResponse<Vec<model::EventFilterPreset>> {
+) -> IpcResponse<()> {
     wrap_response(|| {
         event_filter_preset_service(&app)?
             .update(id, preset)
@@ -160,10 +160,7 @@ fn update_event_filter_preset(
 }
 
 #[tauri::command]
-fn remove_event_filter_preset(
-    app: tauri::AppHandle,
-    id: String,
-) -> IpcResponse<Vec<model::EventFilterPreset>> {
+fn remove_event_filter_preset(app: tauri::AppHandle, id: String) -> IpcResponse<()> {
     wrap_response(|| {
         event_filter_preset_service(&app)?
             .remove(id)

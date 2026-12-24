@@ -55,11 +55,11 @@ impl CalendarStore {
         fs::rename(&temporary_path, &path).map_err(StoreError::Io)
     }
 
-    pub fn save(&self, calendar: &CalendarType) -> Result<Vec<CalendarType>, StoreError> {
+    pub fn save(&self, calendar: &CalendarType) -> Result<(), StoreError> {
         let mut calendars = self.read()?;
         calendars.push(calendar.clone());
         self.write(&calendars)?;
-        Ok(calendars)
+        Ok(())
     }
 
     pub fn update(
@@ -103,14 +103,14 @@ impl CalendarStore {
         Ok(())
     }
 
-    pub fn remove_calendar(&self, id: &str) -> Result<Vec<CalendarType>, StoreError> {
+    pub fn remove_calendar(&self, id: &str) -> Result<(), StoreError> {
         let calendars: Vec<_> = self
             .read()?
             .into_iter()
             .filter(|calendar| calendar.id() != id)
             .collect();
         self.write(&calendars)?;
-        Ok(calendars)
+        Ok(())
     }
 
     pub fn save_ics(&self, file_name: &str, contents: &[u8]) -> Result<String, StoreError> {
@@ -200,7 +200,8 @@ mod tests {
         let file = file_calendar("file", 1);
         let url = url_calendar("url", 2);
         store.save(&file).unwrap();
-        let calendars = store.save(&url).unwrap();
+        store.save(&url).unwrap();
+        let calendars = store.read().unwrap();
         assert_eq!(calendars, vec![file, url]);
         assert_eq!(store.read().unwrap(), calendars);
     }
@@ -213,7 +214,9 @@ mod tests {
         let remove = url_calendar("remove", 2);
         store.save(&keep).unwrap();
         store.save(&remove).unwrap();
-        assert_eq!(store.remove_calendar(remove.id()).unwrap(), vec![keep]);
+        store.remove_calendar(remove.id()).unwrap();
+        let removed = store.read().unwrap();
+        assert_eq!(removed, vec![keep]);
     }
 
     #[test]

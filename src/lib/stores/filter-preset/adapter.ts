@@ -3,7 +3,9 @@ import type {
   EventFilterPreset,
   EventFilterPresetInput,
 } from '$lib/types/filter-data';
+import type { Result } from '$lib/types/result';
 import { newModelId } from '$lib/utils/model-id';
+import { okResult } from '$lib/utils/result';
 import * as tauri from './tauri';
 import * as web from './web';
 
@@ -14,29 +16,31 @@ async function ensureFilterId(filterPreset: EventFilterPresetInput) {
   return filterPreset as EventFilterPreset;
 }
 
-export async function resetStore(): Promise<void> {
+export async function resetStore(): Promise<Result<void>> {
   switch (getCurrentEnv()) {
     case 'tauri':
       return await tauri.resetStore();
     case 'web':
-      return web.resetStore();
+      return okResult(web.resetStore());
   }
 }
 
-export async function saveFilters(filterPresetInput: EventFilterPresetInput) {
+export async function saveFilters(
+  filterPresetInput: EventFilterPresetInput,
+): Promise<Result<void>> {
   const filterPreset = await ensureFilterId(filterPresetInput);
   switch (getCurrentEnv()) {
     case 'web':
-      return web.saveFilters(filterPreset);
+      return okResult(web.saveFilters(filterPreset));
     case 'tauri':
       return tauri.saveFilters(filterPreset);
   }
 }
 
-export async function readFilters(): Promise<EventFilterPreset[]> {
+export async function readFilters(): Promise<Result<EventFilterPreset[]>> {
   switch (getCurrentEnv()) {
     case 'web':
-      return web.readFilters();
+      return okResult(web.readFilters());
     case 'tauri':
       return await tauri.readFilters();
   }

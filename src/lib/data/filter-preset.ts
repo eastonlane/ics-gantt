@@ -6,6 +6,8 @@ import { FilterPresetStore } from '$lib/stores';
  */
 export async function rebuildFilterPresetData() {
   await FilterPresetStore.readFilters().then((x) => {
-    eventFilterPresetState.set(x);
+    if (x.ok) {
+      eventFilterPresetState.set(x.data);
+    }
   });
 }

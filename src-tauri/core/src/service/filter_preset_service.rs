@@ -29,19 +29,12 @@ impl EventFilterPresetService {
         self.store.read().map_err(ServiceError::Store)
     }
 
-    pub fn add(
-        &self,
-        mut preset: EventFilterPreset,
-    ) -> Result<Vec<EventFilterPreset>, ServiceError> {
+    pub fn add(&self, mut preset: EventFilterPreset) -> Result<(), ServiceError> {
         preset.ensure_id();
         Ok(self.store.add(preset).map_err(ServiceError::Store)?)
     }
 
-    pub fn update(
-        &self,
-        id: String,
-        mut preset: EventFilterPreset,
-    ) -> Result<Vec<EventFilterPreset>, ServiceError> {
+    pub fn update(&self, id: String, mut preset: EventFilterPreset) -> Result<(), ServiceError> {
         let list = self.store.read().map_err(ServiceError::Store)?;
         let stored = list.iter().find(|p| p.id.eq(&id));
         if let Some(stored) = stored {
@@ -54,10 +47,10 @@ impl EventFilterPresetService {
                 .as_millis() as i64;
             return self.store.update(&id, preset).map_err(ServiceError::Store);
         }
-        Ok(list)
+        Ok(())
     }
 
-    pub fn remove(&self, id: String) -> Result<Vec<EventFilterPreset>, ServiceError> {
+    pub fn remove(&self, id: String) -> Result<(), ServiceError> {
         return self.store.remove(id).map_err(ServiceError::Store);
     }
 }
