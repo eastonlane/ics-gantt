@@ -14,6 +14,7 @@ export async function toastPromiseAsync<T>(
     autoCloseDealyInMs?: number;
   },
 ): Promise<T> {
+  let dismissed = false;
   const toastId =
     loadingCfg &&
     toast.loading(loadingCfg, {
@@ -22,14 +23,13 @@ export async function toastPromiseAsync<T>(
   try {
     const result = await promise();
     if (successCfg) {
-      toast.success(successCfg, { id: toastId });
+      dismissed = true;
+      toast.success(successCfg, { id: toastId, duration: autoCloseDealyInMs });
     }
     return result;
   } finally {
-    if (toastId != undefined) {
-      setTimeout(() => {
-        toast.dismiss(toastId);
-      }, autoCloseDealyInMs);
+    if (!dismissed && toastId != undefined) {
+      toast.dismiss(toastId);
     }
   }
 }
@@ -55,6 +55,7 @@ export function toastSilentPromise(
   new Promise(async () => {
     let loadingToastId: ReturnType<typeof toast.loading> | undefined =
       undefined;
+    let dismissed = false;
     let accomplished = false;
     try {
       if (loadingCfg) {
@@ -70,18 +71,24 @@ export function toastSilentPromise(
       const start = new Date().getTime();
       await promise();
       if (new Date().getTime() - start >= successThresholdInMs && successCfg) {
-        toast.success(successCfg, { id: loadingToastId });
+        dismissed = true;
+        toast.success(successCfg, {
+          id: loadingToastId,
+          duration: autoCloseDealyInMs,
+        });
       }
     } catch {
       if (errorCfg) {
-        toast.error(errorCfg, { id: loadingToastId });
+        dismissed = true;
+        toast.error(errorCfg, {
+          id: loadingToastId,
+          duration: autoCloseDealyInMs,
+        });
       }
     } finally {
       accomplished = true;
-      if (loadingToastId != undefined) {
-        setTimeout(() => {
-          toast.dismiss(loadingToastId);
-        }, autoCloseDealyInMs);
+      if (!dismissed && loadingToastId !== undefined) {
+        toast.dismiss(loadingToastId);
       }
     }
   });
