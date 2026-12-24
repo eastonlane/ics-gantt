@@ -6,16 +6,16 @@
   import { Toaster } from '$lib/components/ui/sonner';
   import { TooltipProvider } from '$lib/components/ui/tooltip';
   import { appStateKey, langKey } from '$lib/const';
+  import {
+    rebuildCalendarData,
+    rebuildFilterPresetData,
+  } from '$lib/data/management';
   import i18n, { i18next } from '$lib/i18n';
   import { createAppState } from '$lib/state.svelte';
   import { initCalendarState } from '$lib/states/calendar';
   import { sidebarContent } from '$lib/states/sidebar';
-  import { CalendarContentStore, CalendarStore } from '$lib/stores';
+  import { CalendarContentStore } from '$lib/stores';
   import type { SupportedLocale } from '$lib/types/locale';
-  import {
-    rebuildCalendarData,
-    rebuildFilterPresetData,
-  } from '$lib/data';
   import MoonIcon from '@lucide/svelte/icons/moon';
   import SunIcon from '@lucide/svelte/icons/sun';
   import { ModeWatcher, resetMode, setMode } from 'mode-watcher';

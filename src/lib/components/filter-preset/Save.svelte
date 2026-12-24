@@ -4,7 +4,7 @@
   import * as Dialog from '$lib/components/ui/dialog';
   import * as Field from '$lib/components/ui/field';
   import { Input } from '$lib/components/ui/input';
-  import { rebuildFilterPresetData } from '$lib/data';
+  import { rebuildFilterPresetData } from '$lib/data/management';
   import i18n from '$lib/i18n';
   import { appCalendarState } from '$lib/states/calendar';
   import { eventFilterPresetState } from '$lib/states/filter-preset';
