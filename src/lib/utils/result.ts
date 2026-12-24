@@ -1,4 +1,4 @@
-import { ErrorKey } from '$lib/components/constants/ipc-response';
+import { ErrorKey } from '$lib/constants/ipc-response';
 import type { IpcResponse } from '$lib/types/ipc-reponse';
 import type { Result } from '$lib/types/result';
 

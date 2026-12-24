@@ -7,6 +7,7 @@
   import { Input } from '$lib/components/ui/input';
   import * as Sidebar from '$lib/components/ui/sidebar';
   import * as Tabs from '$lib/components/ui/tabs/';
+  import { ErrorKey } from '$lib/constants/ipc-response';
   import { rebuildCalendarData } from '$lib/data/management';
   import { getCurrentEnv } from '$lib/env';
   import i18n from '$lib/i18n';
@@ -21,7 +22,6 @@
   import { Eye, EyeOff } from '@lucide/svelte';
   import Plus from '@lucide/svelte/icons/plus';
   import { toast } from 'svelte-sonner';
-  import { ErrorKey } from '../constants/ipc-response';
 
   let dialogOpen = $state(false);
   let calendarNameList = $derived($appCalendarState.map((x) => x.name));
