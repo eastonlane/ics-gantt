@@ -24,6 +24,15 @@ export function updateStoredCalendar(id: string, value: BaseCalendar): void {
   localStorage.setItem(calendarStorageKey, JSON.stringify(updated));
 }
 
+export function renewSyncTime(id: string): void {
+  const updated = loadStoredCalendars().map((x) =>
+    x.id !== id || x.type !== 'url'
+      ? x
+      : { ...x, lastSync: new Date().getTime() },
+  );
+  localStorage.setItem(calendarStorageKey, JSON.stringify(updated));
+}
+
 export function loadStoredCalendars(): StoredCalendar[] {
   const stored = localStorage.getItem(calendarStorageKey);
   if (!stored?.length) {

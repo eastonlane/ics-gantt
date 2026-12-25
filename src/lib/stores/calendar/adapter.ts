@@ -52,6 +52,15 @@ export async function updateStoredCalendar(
   }
 }
 
+export async function renewSyncTime(id: string): Promise<Result<void>> {
+  switch (getCurrentEnv()) {
+    case 'tauri':
+      return { ok: false };
+    case 'web':
+      return okResult(web.renewSyncTime(id));
+  }
+}
+
 /**
  * Remove a calendar with the given id
  * @param id The id of the calendar to remove

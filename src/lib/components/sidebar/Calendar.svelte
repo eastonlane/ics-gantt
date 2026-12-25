@@ -3,13 +3,15 @@
   import { Button } from '$lib/components/ui/button';
   import * as ContextMenu from '$lib/components/ui/context-menu';
   import * as Sidebar from '$lib/components/ui/sidebar';
-  import { rebuildCalendarData } from '$lib/data/management';
+  import {
+    rebuildCalendarData,
+    removeCalendarData,
+  } from '$lib/data/management';
   import i18n from '$lib/i18n';
   import {
     appCalendarState,
     updateCalendarsVisibility,
   } from '$lib/states/calendar';
-  import { CalendarStore } from '$lib/stores';
   import { copyToClipBoard } from '$lib/utils/clipboard';
   import { toToastErr } from '$lib/utils/toast-i18n';
   import { Eye, EyeOff } from '@lucide/svelte';
@@ -42,7 +44,7 @@
     isSubmitting = true;
     toast.promise(
       (async () => {
-        const result = await CalendarStore.removeStoredCalendar(id);
+        const result = await removeCalendarData(id);
         if (!result.ok) {
           throw result.err?.code ?? result.err?.msg;
         }

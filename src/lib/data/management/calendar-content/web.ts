@@ -1,8 +1,9 @@
 import { upsertCalendarContent } from '$lib/states/calendar-content';
-import { CalendarContentStore } from '$lib/stores';
+import { CalendarContentStore, CalendarStore } from '$lib/stores';
 import type { CalendarContent } from '$lib/types/calendar-content';
 import type { AppIcsCalendar, AppUrlCalendar } from '$lib/types/calendar-data';
 import { newModelId } from '$lib/utils/model-id';
+import { throwErrCodeIfAny } from '$lib/utils/result';
 import { createRateLimiter } from '@tanstack/svelte-pacer';
 import { convertIcsCalendar, type IcsCalendar } from 'ts-ics';
 
@@ -72,32 +73,46 @@ async function syncCalendarContent(
         }
       : undefined,
   });
+  let res: Awaited<ReturnType<typeof syncCalendarContent>>;
   switch (resp.status) {
     case 200:
       const respContent = await resp.text();
       const icsCalendar = convertIcsCalendar(undefined, respContent);
       const contentHash = hashCalendar(icsCalendar);
       if (storedCalendarContent?.hash === contentHash) {
-        return { content: storedCalendarContent };
+        res = { content: storedCalendarContent };
+        break;
       }
+      const now = new Date().getTime();
       const content: CalendarContent = {
         id: storedCalendarContent?.id ?? (await newModelId()),
         calendarId: calendar.id,
-        created: storedCalendarContent?.created ?? new Date().getTime(),
-        updated: new Date().getTime(),
+        created: storedCalendarContent?.created ?? now,
+        updated: storedCalendarContent?.updated ?? now,
         etag: resp.headers.get('ETag') || undefined,
         hash: contentHash,
         events: storedCalendarContent?.events ?? icsCalendar.events ?? [],
       };
-      await CalendarContentStore.web.saveCalendarContent(content);
-      return { content, isUpdated: true };
+      await CalendarContentStore.web.upsertCalendarContent(content);
+      res = { content, isUpdated: true };
+      break;
     case 304:
-      return { content: storedCalendarContent };
+      if (!storedCalendarContent) {
+        throw new Error('no stored calendar content but 304 is returned.');
+      }
+      res = { content: storedCalendarContent };
+      break;
     default:
       throw new Error(
         `reponse not success. status: [${resp.status}], body: [${await resp.text()}]`,
       );
   }
+  CalendarStore.renewSyncTime(calendar.id)
+    .then(throwErrCodeIfAny)
+    .catch((err) => {
+      console.error(err);
+    });
+  return res;
 }
 
 async function isEtagSupported(url: string): Promise<boolean> {
