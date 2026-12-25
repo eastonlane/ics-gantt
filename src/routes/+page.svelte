@@ -71,14 +71,13 @@
         async () =>
           await loadCalendarContent(appCalendar, () => {
             if (!canceled) {
-              toast.success('Calendar Content updated.');
+              toast.success($i18n.t('calendar.sync.asyncSuccess'));
             }
           }),
         {
-          loading: 'Loading calendar contents.',
-          success: 'Calendar contents loaded.',
-          error:
-            'Failed to fetch the calendar content. Please concider retry it later.',
+          loading: $i18n.t('calendar.sync.loading'),
+          success: $i18n.t('calendar.sync.success'),
+          error: $i18n.t('calendar.sync.error'),
         },
       );
     }

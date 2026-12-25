@@ -155,6 +155,13 @@ const en = {
   },
 
   calendar: {
+    sync: {
+      asyncSuccess: 'Calendar Content updated.',
+      loading: 'Loading calendar contents.',
+      success: 'Calendar contents loaded.',
+      error:
+        'Failed to fetch the calendar content. Please concider retry it later.',
+    },
     heading: 'Calendars',
     copyUrl: 'Copy URL',
     remove: {

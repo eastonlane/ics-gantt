@@ -151,6 +151,12 @@ const zhCN = {
   },
 
   calendar: {
+    sync: {
+      asyncSuccess: '日历内容已更新。',
+      loading: '正在加载日历。',
+      success: '日历已加载。',
+      error: '加载日历失败，请稍后重试。',
+    },
     heading: '日历',
     copyUrl: '复制网址',
     remove: {
