@@ -1,5 +1,6 @@
 <script lang="ts">
   import EventFilterDescriberCard from '$lib/components/composed/EventFilterDescriberCard.svelte';
+  import I18nTemplateRender from '$lib/components/i18n-helper/I18nTemplateRender.svelte';
   import { Button } from '$lib/components/ui/button';
   import * as Dialog from '$lib/components/ui/dialog';
   import * as Field from '$lib/components/ui/field';
@@ -78,18 +79,6 @@
   }
 </script>
 
-{#snippet renderTemplate(parts: ReturnType<typeof parseTemplate>)}
-  {#each parts as part (part)}
-    {#if typeof part === 'string'}
-      <span>{part}</span>
-    {:else if part.tag === 'strong'}
-      <strong>{part.content}</strong>
-    {:else}
-      <span>{part.content}</span>
-    {/if}
-  {/each}
-{/snippet}
-
 <Dialog.Root bind:open>
   <Dialog.Content showCloseButton={false}>
     <EventFilterDescriberCard tabindex={0} {locale} {metadataList} />
@@ -120,13 +109,13 @@
             value={targetCalendarId}
           />
           <Field.Description>
-            {@render renderTemplate(
-              parseTemplate(
+            <I18nTemplateRender
+              parts={parseTemplate(
                 $i18n.t('filterPreset.save.targetCalendarId.description', {
                   value: targetCalendarName,
                 }),
-              ),
-            )}
+              )}
+            />
           </Field.Description>
         </Field.Field>
       {/if}

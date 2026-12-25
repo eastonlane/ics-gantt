@@ -1,4 +1,5 @@
 <script lang="ts">
+  import I18nTemplateRender from '$lib/components/i18n-helper/I18nTemplateRender.svelte';
   import { Button, buttonVariants } from '$lib/components/ui/button';
   import * as Tooltip from '$lib/components/ui/tooltip';
   import i18n from '$lib/i18n';
@@ -87,18 +88,6 @@
   }
 </script>
 
-{#snippet renderTemplate(parts: ReturnType<typeof parseTemplate>)}
-  {#each parts as part (part)}
-    {#if typeof part === 'string'}
-      <span>{part}</span>
-    {:else if part.tag === 'strong'}
-      <strong>{part.content}</strong>
-    {:else}
-      <span>{part.content}</span>
-    {/if}
-  {/each}
-{/snippet}
-
 {#snippet filterDescription(
   isSelected: boolean,
   meta: EventFilterMetadataUnion,
@@ -106,11 +95,11 @@
   {@const variant = isSelected ? 'secondary' : 'ghost'}
   {#if interactive}
     <Button class="min-w-0" {variant} onclick={() => onFilterChecked?.(meta)}>
-      {@render renderTemplate(describeFilter(meta))}
+      <I18nTemplateRender parts={describeFilter(meta)} />
     </Button>
   {:else}
     <span class={'pointer-events-none min-w-0' + buttonVariants({ variant })}>
-      {@render renderTemplate(describeFilter(meta))}
+      <I18nTemplateRender parts={describeFilter(meta)} />
     </span>
   {/if}
 {/snippet}
