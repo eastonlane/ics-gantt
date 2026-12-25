@@ -13,6 +13,7 @@ export interface BaseFileCalendar extends Calendar {
 
 export interface AppFileCalendar extends BaseFileCalendar {
   created: Date;
+  updated: Date;
   isVisible?: boolean;
 }
 
@@ -28,6 +29,7 @@ export interface BaseUrlCalendar extends Calendar {
 
 export interface AppUrlCalendar extends BaseUrlCalendar {
   created: Date;
+  updated: Date;
   lastSync: Date; // UTC
   isVisible?: boolean;
 }

@@ -13,7 +13,7 @@
   import Button from '$lib/components/ui/button/button.svelte';
   import * as Card from '$lib/components/ui/card';
   import { appStateKey } from '$lib/const';
-  import { loadCalendarContent } from '$lib/data/calendar-content';
+  import { loadCalendarContent } from '$lib/data/management/calendar-content';
   import i18n from '$lib/i18n';
   import type { createAppState } from '$lib/state.svelte';
   import { appCalendarState } from '$lib/states/calendar';

@@ -7,7 +7,7 @@
   import { Input } from '$lib/components/ui/input';
   import * as Sidebar from '$lib/components/ui/sidebar';
   import * as Tabs from '$lib/components/ui/tabs/';
-  import { rebuildCalendarData } from '$lib/data';
+  import { rebuildCalendarData } from '$lib/data/management';
   import { getCurrentEnv } from '$lib/env';
   import i18n from '$lib/i18n';
   import {

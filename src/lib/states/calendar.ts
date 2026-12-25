@@ -17,11 +17,13 @@ export function initCalendarState() {
             return {
               ...calendar,
               created: new Date(calendar.created),
+              updated: new Date(calendar.updated),
             };
           case 'url':
             return {
               ...calendar,
               created: new Date(calendar.created),
+              updated: new Date(calendar.updated),
               lastSync: new Date(calendar.lastSync),
             };
         }
