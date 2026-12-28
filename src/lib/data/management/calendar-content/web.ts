@@ -4,12 +4,12 @@ import type { CalendarContent } from '$lib/types/calendar-content';
 import type { AppIcsCalendar, AppUrlCalendar } from '$lib/types/calendar-data';
 import { newModelId } from '$lib/utils/model-id';
 import { throwErrCodeIfAny } from '$lib/utils/result';
-import { createRateLimiter } from '@tanstack/svelte-pacer';
+import { AsyncRateLimiter } from '@tanstack/pacer';
 import { convertIcsCalendar, type IcsCalendar } from 'ts-ics';
 
 const limiters = new Map<
   string,
-  ReturnType<typeof createRateLimiter<typeof doLoadCalendarContent>>
+  AsyncRateLimiter<typeof doLoadCalendarContent>
 >();
 
 export async function loadCalendarContent(
@@ -22,13 +22,13 @@ export async function loadCalendarContent(
   if (!limiters.has(calendar.id)) {
     limiters.set(
       calendar.id,
-      createRateLimiter(doLoadCalendarContent, {
+      new AsyncRateLimiter(doLoadCalendarContent, {
         limit: 3,
         window: 5000,
       }),
     );
   }
-  limiters.get(calendar.id)?.maybeExecute(calendar, asyncLoadDoneCallback);
+  await limiters.get(calendar.id)?.maybeExecute(calendar, asyncLoadDoneCallback);
 }
 
 async function doLoadCalendarContent(
