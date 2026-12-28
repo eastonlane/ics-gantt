@@ -6,6 +6,7 @@ import { newModelId } from '$lib/utils/model-id';
 import { throwErrCodeIfAny } from '$lib/utils/result';
 import { AsyncRateLimiter } from '@tanstack/pacer';
 import { convertIcsCalendar, type IcsCalendar } from 'ts-ics';
+import type { LoadCalendarContentProps } from './props';
 
 const limiters = new Map<
   string,
@@ -14,7 +15,7 @@ const limiters = new Map<
 
 export async function loadCalendarContent(
   calendar: AppIcsCalendar,
-  asyncLoadDoneCallback?: (cal: CalendarContent) => void,
+  opts: LoadCalendarContentProps,
 ): Promise<void> {
   if (calendar.type !== 'url') {
     return;
@@ -28,17 +29,17 @@ export async function loadCalendarContent(
       }),
     );
   }
-  await limiters.get(calendar.id)?.maybeExecute(calendar, asyncLoadDoneCallback);
+  await limiters.get(calendar.id)?.maybeExecute(calendar, opts);
 }
 
 async function doLoadCalendarContent(
   calendar: AppUrlCalendar,
-  asyncLoadDoneCallback?: (cal: CalendarContent) => void,
+  opts: LoadCalendarContentProps,
 ): Promise<void> {
   const storedCalendarContent =
     await CalendarContentStore.web.readCalendarContent(calendar);
 
-  if (!storedCalendarContent) {
+  if (!storedCalendarContent || !opts.loadInBackground) {
     const { content } = await syncCalendarContent(
       calendar,
       storedCalendarContent,
@@ -54,7 +55,7 @@ async function doLoadCalendarContent(
     ({ content, isUpdated }) => {
       if (content && isUpdated) {
         upsertCalendarContent(content);
-        asyncLoadDoneCallback?.(content);
+        opts.asyncLoadDoneCallback?.(content);
       }
     },
   );
