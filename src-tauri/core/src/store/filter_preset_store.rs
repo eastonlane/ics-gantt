@@ -1,4 +1,4 @@
-use std::{fs, io, path::PathBuf};
+use std::{fs, io, path::PathBuf, time::SystemTime};
 
 use crate::{model::EventFilterPreset, store::StoreError};
 
@@ -59,6 +59,10 @@ impl EventFilterPresetStore {
         for preset in preset_list.iter_mut() {
             if preset.id.eq(id) {
                 *preset = updated.clone();
+                preset.updated = SystemTime::now()
+                    .duration_since(SystemTime::UNIX_EPOCH)
+                    .map_err(StoreError::Clock)?
+                    .as_millis() as i64
             }
         }
         self.write(&preset_list)?;

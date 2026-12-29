@@ -1,4 +1,4 @@
-use ics_gantt_core::{error::IpcError, model::IpcResponse};
+use ics_gantt_core::{error::IpcError, model::dto::IpcResponse};
 use serde::Serialize;
 use tauri::Manager;
 
@@ -84,7 +84,7 @@ async fn sync_calendar(app: tauri::AppHandle, id: String) -> IpcResponse<Vec<mod
 fn update_calendar(
     app: tauri::AppHandle,
     id: String,
-    calendar: model::CalendarType,
+    calendar: model::dto::UpdateCalendarDto,
 ) -> IpcResponse<()> {
     wrap_response(|| {
         calendar_service(&app)?
@@ -150,7 +150,7 @@ fn add_event_filter_preset(
 fn update_event_filter_preset(
     app: tauri::AppHandle,
     id: String,
-    preset: model::EventFilterPreset,
+    preset: model::dto::UpdateFilterPresetDto,
 ) -> IpcResponse<()> {
     wrap_response(|| {
         event_filter_preset_service(&app)?

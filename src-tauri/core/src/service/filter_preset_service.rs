@@ -3,7 +3,9 @@ use std::{
     time::SystemTime,
 };
 
-use crate::{model::EventFilterPreset, service::ServiceError, store::EventFilterPresetStore};
+use crate::{
+    model::EventFilterPreset, model::dto, service::ServiceError, store::EventFilterPresetStore,
+};
 
 #[derive(Debug, Clone)]
 pub struct EventFilterPresetService {
@@ -34,17 +36,13 @@ impl EventFilterPresetService {
         Ok(self.store.add(preset).map_err(ServiceError::Store)?)
     }
 
-    pub fn update(&self, id: String, mut preset: EventFilterPreset) -> Result<(), ServiceError> {
+    pub fn update(&self, id: String, dto: dto::UpdateFilterPresetDto) -> Result<(), ServiceError> {
         let list = self.store.read().map_err(ServiceError::Store)?;
         let stored = list.iter().find(|p| p.id.eq(&id));
         if let Some(stored) = stored {
-            // Fields cannot be updated
-            preset.id = stored.id.clone();
-            preset.created = stored.created;
-            preset.updated = SystemTime::now()
-                .duration_since(SystemTime::UNIX_EPOCH)
-                .map_err(ServiceError::Clock)?
-                .as_millis() as i64;
+            let mut preset = stored.clone();
+            // Fields supports modifying
+            preset.name = dto.name;
             return self.store.update(&id, preset).map_err(ServiceError::Store);
         }
         Ok(())

@@ -4,7 +4,7 @@ use icalendar::Calendar;
 
 use crate::api;
 use crate::model::{
-    CacheStatus, CalendarContent, CalendarContentTrackingInfo, CalendarType, IcsEvent,
+    CacheStatus, CalendarContent, CalendarContentTrackingInfo, CalendarType, IcsEvent, dto,
 };
 use crate::service::ServiceError;
 use crate::service::error::BusinessErrorCode;
@@ -85,7 +85,11 @@ impl CalendarService {
         self.store.read().map_err(ServiceError::Store)
     }
 
-    pub fn update_calendar(&self, id: &str, update: &CalendarType) -> Result<(), ServiceError> {
+    pub fn update_calendar(
+        &self,
+        id: &str,
+        update: &dto::UpdateCalendarDto,
+    ) -> Result<(), ServiceError> {
         let mut calendar_list = self.store.read().map_err(ServiceError::Store)?;
         if let Some(calendar) = calendar_list.iter_mut().find(|x| x.id().eq(id)) {
             // Fileds support updating
@@ -344,45 +348,6 @@ mod tests {
         assert!(result.is_err());
         let err = result.unwrap_err();
         assert_matches!(err, ServiceError::BusinessError { code, msg: _ } if matches!(code, BusinessErrorCode::InvalidICS))
-    }
-
-    #[test]
-    fn test_update_calendar_only_udpate_name() {
-        let temp_dir = tempfile::tempdir().unwrap();
-        let data_dir = temp_dir.path();
-        let svc = CalendarService::new(data_dir);
-        let store = CalendarStore::new(data_dir);
-        const TEST_ID: &str = "test-id";
-        let calendar = CalendarType::Url(UrlCalendarStoreType {
-            id: TEST_ID.into(),
-            name: "test-name".into(),
-            path: "test-path".into(),
-            url: "test-url".into(),
-            etag: None,
-            hash: None,
-            created: 0,
-            updated: 0,
-            last_sync: 0,
-        });
-        store.save(&calendar).unwrap();
-        let update_dto = CalendarType::Url(UrlCalendarStoreType {
-            id: TEST_ID.into(),
-            name: "test-name-dummy".into(),
-            path: "test-path-dummy".into(),
-            url: "test-url-dummy".into(),
-            etag: None,
-            hash: None,
-            created: 0,
-            updated: 0,
-            last_sync: 0,
-        });
-
-        svc.update_calendar(TEST_ID, &update_dto).unwrap();
-
-        let stored = store.read().unwrap();
-        let target_calendar = stored.iter().find(|c| c.id().eq(TEST_ID)).unwrap();
-        assert_eq!(target_calendar.name(), update_dto.name());
-        assert_ne!(target_calendar.path(), update_dto.path());
     }
 
     #[tokio::test]

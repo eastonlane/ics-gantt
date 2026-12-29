@@ -28,13 +28,18 @@ export async function removeStoredCalendar(id: string): Promise<Result<void>> {
   return fromIpcResponse(resp);
 }
 
+interface UpdateCalendarDto {
+  type: BaseCalendar['type'];
+  name: string;
+}
 export async function updateStoredCalendar(
   id: string,
   value: BaseCalendar,
 ): Promise<Result<void>> {
+  const dto: UpdateCalendarDto = { type: value.type, name: value.name };
   const resp = await invoke<IpcResponse<void>>('update_calendar', {
     id,
-    calendar: value,
+    calendar: dto,
   });
   return fromIpcResponse(resp);
 }
