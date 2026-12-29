@@ -56,9 +56,16 @@
 <Toaster position="top-center" />
 <ModeWatcher />
 <Sidebar.Provider class="h-svh max-h-svh">
-  {#if $sidebarContent}
-    {@render $sidebarContent()}
-  {/if}
+  <Sidebar.Root>
+    <Sidebar.Content>
+      {#if $sidebarContent}
+        {@render $sidebarContent()}
+      {/if}
+    </Sidebar.Content>
+
+    <Sidebar.Footer></Sidebar.Footer>
+    <Sidebar.Rail />
+  </Sidebar.Root>
   <Sidebar.Inset class="min-w-0">
     <div class="min-h flex h-full flex-col">
       <div class="header">

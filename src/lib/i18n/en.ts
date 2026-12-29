@@ -9,6 +9,13 @@ const en = {
   language: 'Language',
   loadCalendarsError: 'Unable to load saved calendars:',
 
+  sidebar: {
+    calendar: {
+      groupLabel: 'Calendars',
+      addLabel: 'Add new calendar',
+    },
+  },
+
   common: {
     add: 'Add',
     reset: 'Reset',

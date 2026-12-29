@@ -9,6 +9,13 @@ const zhCN = {
   language: '语言',
   loadCalendarsError: '无法加载已保存的日历：',
 
+  sidebar: {
+    calendar: {
+      groupLabel: '日历',
+      addLabel: '添加新日历',
+    },
+  },
+
   common: {
     add: '添加',
     reset: '重置',

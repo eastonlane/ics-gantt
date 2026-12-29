@@ -1,1 +1,1 @@
-export { default as CalendarPageSidebar } from './Calendar.svelte';
+export { default as CalendarPageSidebarContentGroup } from './Calendar.svelte';

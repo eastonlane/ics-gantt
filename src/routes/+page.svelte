@@ -7,7 +7,7 @@
     EventFilterPresetApplyDialog,
     EventFilterPresetSaveDialog,
   } from '$lib/components/filter-preset';
-  import { CalendarPageSidebar } from '$lib/components/sidebar';
+  import { CalendarPageSidebarContentGroup } from '$lib/components/sidebar';
   import SVARGanttChart from '$lib/components/svar-gantt/SVARGanttChart.svelte';
   import * as ButtonGroup from '$lib/components/ui/button-group';
   import Button from '$lib/components/ui/button/button.svelte';
@@ -47,7 +47,7 @@
   let isEventFilterCardCollapsed = $state(false);
 
   onMount(() => {
-    sidebarContent.set(sidebar);
+    sidebarContent.set(sidebarContentGroup);
     return () => {
       sidebarContent.set(null);
     };
@@ -141,8 +141,8 @@
   }
 </script>
 
-{#snippet sidebar()}
-  <CalendarPageSidebar />
+{#snippet sidebarContentGroup()}
+  <CalendarPageSidebarContentGroup />
 {/snippet}
 
 <div
