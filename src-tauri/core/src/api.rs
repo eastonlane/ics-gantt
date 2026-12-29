@@ -51,7 +51,10 @@ pub async fn is_content_type_ics(url: &str) -> Result<bool, ApiError> {
     let resp = check_response_status(resp).await?;
     if let Some(content_type_header) = resp.headers().get(header::CONTENT_TYPE) {
         if let Ok(content_type) = content_type_header.to_str() {
-            return Ok(content_type.to_lowercase().eq("text/calendar"));
+            let lowercased_content_type = content_type.to_lowercase();
+            return Ok(vec!["text/calendar", "text/plain"]
+                .iter()
+                .any(|str| lowercased_content_type.contains(str)));
         }
     }
     Ok(false)

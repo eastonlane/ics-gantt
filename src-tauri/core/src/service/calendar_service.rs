@@ -394,7 +394,7 @@ mod tests {
         let mock_preflight = server.mock(|when, then| {
             when.method(Method::HEAD).path(MOCK_URL);
             then.status(200)
-                .header(header::CONTENT_TYPE.to_string(), "text/plain");
+                .header(header::CONTENT_TYPE.to_string(), "text/html");
         });
         let mock_content = server.mock(|when, then| {
             when.method(Method::GET).path(MOCK_URL);

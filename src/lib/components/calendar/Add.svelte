@@ -79,7 +79,11 @@
       await toastPromiseAsync(
         async () => {
           const contentType = await getContentType(url);
-          if (contentType?.toLowerCase() !== 'text/calendar') {
+          if (
+            !contentType ||
+            contentType.toLowerCase()?.indexOf('text/calendar') < 0 ||
+            contentType.toLowerCase()?.indexOf('text/plain') < 0
+          ) {
             throw new Error();
           }
         },
