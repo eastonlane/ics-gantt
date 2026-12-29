@@ -1,6 +1,11 @@
 const zhCN = {
   appName: 'ICS 甘特图',
-  theme: '主题',
+  theme: {
+    lable: '主题',
+    light: '浅色',
+    dark: '深色',
+    system: '跟随系统',
+  },
   language: '语言',
   loadCalendarsError: '无法加载已保存的日历：',
 

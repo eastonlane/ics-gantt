@@ -1,6 +1,11 @@
 const en = {
   appName: 'ICS Gantt',
-  theme: 'Theme',
+  theme: {
+    lable: 'Theme',
+    light: 'Light',
+    dark: 'Dark',
+    system: 'System',
+  },
   language: 'Language',
   loadCalendarsError: 'Unable to load saved calendars:',
 

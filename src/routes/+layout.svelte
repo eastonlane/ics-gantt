@@ -80,15 +80,18 @@
               />
               <span class="sr-only">Toggle theme</span>
             </DropdownMenu.Trigger>
-            <DropdownMenu.Content align="end" placeholder={$i18n.t('theme')}>
+            <DropdownMenu.Content
+              align="end"
+              placeholder={$i18n.t('theme.label')}
+            >
               <DropdownMenu.Item onclick={() => setMode('light')}>
-                Light
+                {$i18n.t('theme.light')}
               </DropdownMenu.Item>
               <DropdownMenu.Item onclick={() => setMode('dark')}>
-                Dark
+                {$i18n.t('theme.dark')}
               </DropdownMenu.Item>
               <DropdownMenu.Item onclick={() => resetMode()}>
-                System
+                {$i18n.t('theme.system')}
               </DropdownMenu.Item>
             </DropdownMenu.Content>
           </DropdownMenu.Root>
