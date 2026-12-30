@@ -10,9 +10,21 @@ const zhCN = {
   loadCalendarsError: '无法加载已保存的日历：',
 
   sidebar: {
+    navigation: {
+      label: '导航',
+      root: '甘特图页',
+      data: '数据页',
+    },
     calendar: {
       groupLabel: '日历',
       addLabel: '添加新日历',
+    },
+    dataPage: {
+      navigation: {
+        label: '数据表',
+        calendar: '日历数据',
+        filterPreset: '筛选方案数据',
+      },
     },
   },
 

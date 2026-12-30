@@ -10,9 +10,21 @@ const en = {
   loadCalendarsError: 'Unable to load saved calendars:',
 
   sidebar: {
+    navigation: {
+      label: 'Navigation',
+      root: 'Gantt Chart',
+      data: 'Data',
+    },
     calendar: {
       groupLabel: 'Calendars',
       addLabel: 'Add new calendar',
+    },
+    dataPage: {
+      navigation: {
+        label: 'Tables',
+        calendar: 'Calendar Data',
+        filterPreset: 'Filter Preset Data',
+      },
     },
   },
 
