@@ -1,7 +1,4 @@
-use std::{
-    path::{Path, PathBuf},
-    time::SystemTime,
-};
+use std::path::{Path, PathBuf};
 
 use crate::{
     model::EventFilterPreset, model::dto, service::ServiceError, store::EventFilterPresetStore,

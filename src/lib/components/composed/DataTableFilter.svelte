@@ -57,7 +57,7 @@
                   {:else}
                     <Square />
                   {/if}
-                  {label}
+                  <span class="font-arial font-normal">{label}</span>
                 </span>
               </Command.Item>
             {/each}
@@ -76,3 +76,9 @@
     </Popover.Content>
   </Popover.Root>
 </div>
+
+<style>
+  .font-arial {
+    font-family: Arial, Helvetica, sans-serif;
+  }
+</style>

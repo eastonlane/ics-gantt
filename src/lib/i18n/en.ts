@@ -268,7 +268,7 @@ const en = {
     dataTable: {
       pagination: {
         pageDescription:
-          '{{from}}-{{to}} of {{totalCount}} · page {{page}} of {{totalPageCount}}',
+          '{{from}}-{{to}} of {{totalCount}} · Page {{page}} of {{totalPageCount}}',
         label: {
           previous: 'Previous',
           next: 'Next',
