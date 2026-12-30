@@ -1,4 +1,6 @@
 import type { SupportedLocale } from '$lib/types/locale';
+import type { Locale } from 'date-fns';
+import { enUS, zhCN } from 'date-fns/locale';
 
 /**
  * Returns the format string for the Day scale (e.g., the numbers at the bottom of the timeline).
@@ -32,4 +34,13 @@ export function getYearMonthFormat(locale: SupportedLocale): string {
 
 export function formatDateTime(dateTime: Date, locale: SupportedLocale) {
   return Intl.DateTimeFormat(locale).format(dateTime);
+}
+
+export function mapDateFnsLocale(locale: SupportedLocale): Locale {
+  switch (locale) {
+    case 'en':
+      return enUS;
+    case 'zh-CN':
+      return zhCN;
+  }
 }

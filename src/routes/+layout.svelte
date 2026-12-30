@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { page } from '$app/state';
   import { buttonVariants } from '$lib/components/ui/button';
+  import * as Collapsible from '$lib/components/ui/collapsible';
   import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
   import * as Select from '$lib/components/ui/select';
   import * as Sidebar from '$lib/components/ui/sidebar';
@@ -16,6 +18,13 @@
   import { sidebarContent } from '$lib/states/sidebar';
   import { CalendarContentStore } from '$lib/stores';
   import type { SupportedLocale } from '$lib/types/locale';
+  import {
+    ChartNoAxesGantt,
+    ChevronDown,
+    ChevronRight,
+    Compass,
+    LayoutList,
+  } from '@lucide/svelte';
   import MoonIcon from '@lucide/svelte/icons/moon';
   import SunIcon from '@lucide/svelte/icons/sun';
   import { ModeWatcher, resetMode, setMode } from 'mode-watcher';
@@ -35,8 +44,19 @@
   });
 
   const appState = createAppState();
-
   setContext(appStateKey, appState);
+
+  let isNavigationListOpen = $state(true);
+  const navigationList = $derived<{ href: string; label: string }[]>([
+    {
+      href: '/',
+      label: $i18n.t('sidebar.navigation.root'),
+    },
+    {
+      href: '/data',
+      label: $i18n.t('sidebar.navigation.data'),
+    },
+  ]);
 
   const localeItems: { label: string; value: string }[] = [
     { value: 'zh-CN', label: '简体中文' },
@@ -58,6 +78,8 @@
 <Sidebar.Provider class="h-svh max-h-svh">
   <Sidebar.Root>
     <Sidebar.Content>
+      {@render sidebarNavigationGroup()}
+
       {#if $sidebarContent}
         {@render $sidebarContent()}
       {/if}
@@ -125,6 +147,52 @@
 </Sidebar.Provider>
 
 <footer></footer>
+
+{#snippet sidebarNavigationGroup()}
+  <Sidebar.Group>
+    <Sidebar.GroupContent>
+      <Sidebar.Menu>
+        <Sidebar.MenuItem>
+          <Collapsible.Root bind:open={isNavigationListOpen}>
+            <Collapsible.Trigger>
+              <Sidebar.MenuButton>
+                <Compass />
+                <span>{$i18n.t('sidebar.navigation.label')}</span>
+              </Sidebar.MenuButton>
+              <Sidebar.MenuAction>
+                {#if isNavigationListOpen}
+                  <ChevronRight />
+                {:else}
+                  <ChevronDown />
+                {/if}
+              </Sidebar.MenuAction>
+            </Collapsible.Trigger>
+            <Collapsible.Content>
+              <Sidebar.MenuSub>
+                <Sidebar.MenuSubItem>
+                  <Sidebar.MenuSubButton
+                    href="/"
+                    isActive={page.url.href === '/'}
+                  >
+                    <ChartNoAxesGantt />{$i18n.t('sidebar.navigation.root')}
+                  </Sidebar.MenuSubButton>
+                </Sidebar.MenuSubItem>
+                <Sidebar.MenuSubItem>
+                  <Sidebar.MenuSubButton
+                    href="/data"
+                    isActive={page.url.href.startsWith('/data')}
+                  >
+                    <LayoutList />{$i18n.t('sidebar.navigation.data')}
+                  </Sidebar.MenuSubButton>
+                </Sidebar.MenuSubItem>
+              </Sidebar.MenuSub>
+            </Collapsible.Content>
+          </Collapsible.Root>
+        </Sidebar.MenuItem>
+      </Sidebar.Menu>
+    </Sidebar.GroupContent>
+  </Sidebar.Group>
+{/snippet}
 
 <style>
   :global(html),

@@ -10,9 +10,21 @@ const en = {
   loadCalendarsError: 'Unable to load saved calendars:',
 
   sidebar: {
+    navigation: {
+      label: 'Navigation',
+      root: 'Gantt Chart',
+      data: 'Data',
+    },
     calendar: {
       groupLabel: 'Calendars',
       addLabel: 'Add new calendar',
+    },
+    dataPage: {
+      navigation: {
+        label: 'Tables',
+        calendar: 'Calendar Data',
+        filterPreset: 'Filter Preset Data',
+      },
     },
   },
 
@@ -114,6 +126,9 @@ const en = {
   },
 
   filterPreset: {
+    preview: {
+      tittle: 'Previewing filters from preset {{name, bold}}',
+    },
     save: {
       'trigger.label': 'Save Preset',
       name: {
@@ -158,11 +173,25 @@ const en = {
         label: 'Close',
       },
     },
+    modify: {
+      name: {
+        label: 'Filter Preset Name',
+        description: "Modify filter preset's name (current: {{name,bold}})",
+      },
+      confirm: {
+        label: 'Confirm',
+        loading: 'Modifying event filter preset...',
+        success: 'Event filter preset is modified successfully.',
+      },
+    },
   },
 
   composed: {
     filterDescriberCard: {
       tittle: 'Event Filters Preview',
+    },
+    dataTableFilter: {
+      clear: 'Clear filters',
     },
   },
 
@@ -215,12 +244,37 @@ const en = {
         invalidICS: "The provided item's content isn't valid ICS.",
       },
     },
+    modify: {
+      name: {
+        label: 'Calendar Name',
+        description: "Modify calendar's name (current: {{name,bold}})",
+      },
+      confirm: {
+        label: 'Confirm',
+        loading: 'Modifying calendar...',
+        success: 'Calendar is modified successfully.',
+      },
+      cancel: { label: 'Cancel' },
+    },
   },
 
   // for common errors only
   error: {
     unexpected: 'Unexpected error.',
     invalidParamter: 'Required paramter not filled or unexpected error.',
+  },
+
+  comp: {
+    dataTable: {
+      pagination: {
+        pageDescription:
+          '{{from}}-{{to}} of {{totalCount}} · page {{page}} of {{totalPageCount}}',
+        label: {
+          previous: 'Previous',
+          next: 'Next',
+        },
+      },
+    },
   },
 
   a11y: {
@@ -245,6 +299,95 @@ const en = {
       remainingHours_one: '{{count}} hour',
       remainingHours_other: '{{count}} hours',
       description: 'Description',
+    },
+  },
+
+  data: {
+    heading: {
+      calendar: 'Calendar Data List',
+      filterPreset: 'Event Filter Preset Data List',
+    },
+    calendar: {
+      columns: {
+        name: 'Name',
+        type: 'Calendar Type',
+        createTime: 'Create Time',
+        syncTime: 'Last Sync Time',
+        url: 'Subscription URL',
+      },
+      filter: {
+        name: { placeholder: 'Filter name' },
+        type: {
+          label: 'Type',
+          item: '{{name}}({{count}})',
+        },
+      },
+      url: {
+        title: 'Click to check full URL and copy.',
+        copy: {
+          title: 'Click to copy the URL',
+          success: 'URL is copied.',
+        },
+      },
+      actions: {
+        openMenu: 'Open Menu',
+        add: { label: 'Add Calendar' },
+        modify: { label: 'Modify' },
+        delete: {
+          label: 'Delete',
+          loading: 'Deleting calendar...',
+          success: 'Calendar is deleted successfully.',
+        },
+        sync: {
+          label: 'Sync now',
+          loading: 'Syncing calendar({{name}})...',
+          success: 'Success syncing.',
+        },
+      },
+      typeName: {
+        url: 'Subscribed',
+        file: 'Imported',
+      },
+    },
+    filterPreset: {
+      filter: {
+        name: { placeholder: 'Filter name' },
+        scope: {
+          label: 'Scope',
+          itemScopeAll: 'All Calendars',
+          itemScopeSingleCalendar: 'Calendar {{name}}',
+        },
+      },
+      scopeDescriber: {
+        all: 'All calendars',
+        calendarSingle: 'Scoped to calendar {{calendarName, bold}}',
+      },
+      columns: {
+        name: 'Name',
+        createTime: 'Create Time',
+        scope: 'Filter Preset Scope',
+      },
+      actions: {
+        openMenu: 'Open Menu',
+        prune: {
+          label: 'Prune broken presets',
+          loading: 'Deleting broken presets...',
+          success: 'All broken preset(s) are deleted.',
+        },
+        modify: {
+          label: 'Modify',
+          loading: 'Modifying filter preset...',
+          sucess: 'Filter preset is modified successfully.',
+        },
+        delete: {
+          label: 'Delete',
+          loading: 'Deleting filter preset...',
+          success: 'Filter preset is deleted successfully.',
+        },
+        preview: {
+          label: 'Preview',
+        },
+      },
     },
   },
 } as const;

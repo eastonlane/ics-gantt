@@ -44,6 +44,8 @@ export type BaseCalendar = BaseFileCalendar | BaseUrlCalendar;
 export type AppIcsCalendar = AppFileCalendar | AppUrlCalendar;
 export type StoredCalendar = StoredFileCalendar | StoredUrlCalendar;
 
+export type CalendarTypeUnion = CalendarTypeUnion;
+
 type StoredCalendarInput =
   | (Omit<StoredFileCalendar, 'id', 'path'> & { id?: string })
   | (Omit<StoredUrlCalendar, 'id', 'path'> & { id?: string });

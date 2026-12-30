@@ -26,3 +26,26 @@ export async function readFilters(): Promise<Result<EventFilterPreset[]>> {
   );
   return fromIpcResponse(resp);
 }
+
+export async function removeFilters(idList: string[]): Promise<Result<void>> {
+  const resp = await invoke<IpcResponse<void>>(
+    'remove_many_event_filter_preset',
+    { id_list: idList },
+  );
+  return fromIpcResponse(resp);
+}
+
+interface UpdateFilterPresetDto {
+  name: string;
+}
+export async function updateFilterPreset(
+  id: string,
+  filterPreset: EventFilterPreset,
+): Promise<Result<void>> {
+  const dto: UpdateFilterPresetDto = { name: filterPreset.name };
+  const resp = await invoke<IpcResponse<void>>('update_event_filter_preset', {
+    id,
+    preset: dto,
+  });
+  return fromIpcResponse(resp);
+}

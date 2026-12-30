@@ -26,6 +26,9 @@ importers:
       '@tanstack/pacer':
         specifier: ^0.23.2
         version: 0.23.2
+      '@tanstack/svelte-table':
+        specifier: ^9.3.7
+        version: 9.3.7(svelte@5.57.3(@typescript-eslint/types@8.72.2))
       '@tauri-apps/api':
         specifier: ^2
         version: 2.12.4
@@ -79,8 +82,8 @@ importers:
         specifier: ^3.12.4
         version: 3.12.4
       '@lucide/svelte':
-        specifier: ^1.89.0
-        version: 1.89.0(svelte@5.57.3(@typescript-eslint/types@8.72.2))
+        specifier: ^1.96.0
+        version: 1.96.0(svelte@5.57.3(@typescript-eslint/types@8.72.2))
       '@sveltejs/adapter-static':
         specifier: ^3.0.10
         version: 3.0.11(@sveltejs/kit@2.70.4(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.57.3(@typescript-eslint/types@8.72.2))(vite@8.3.7(@types/node@26.6.6)(jiti@2.7.0)))(svelte@5.57.3(@typescript-eslint/types@8.72.2))(typescript@6.0.3)(vite@8.3.7(@types/node@26.6.6)(jiti@2.7.0)))
@@ -274,8 +277,8 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@lucide/svelte@1.89.0':
-    resolution: {integrity: sha512-O1343lq1/N/Iwi8z43ceUpa/7ZatvZYJf7EZNfCgQKlQ4pDXjpsDnEScpQDkDT8zFWCGdCYu+sET1503f/5nAw==}
+  '@lucide/svelte@1.96.0':
+    resolution: {integrity: sha512-09vECdzXYnTJjpWJ4UXd0o8ASHncTxHi8nF9RyIx/E0s8JK51PQIbr2+Unbu8PpnDDR7PJmDEb9CktdepF/ulA==}
     peerDependencies:
       svelte: ^5
 
@@ -609,6 +612,16 @@ packages:
     resolution: {integrity: sha512-WVEI3u8452msPICA6FNzs2hhcTG0XTZDdh9HvxCoIecR1aNMiYNIVKnb4SiGJWhRSK6Fv2kSn08/x1tBCuHa2w==}
     peerDependencies:
       svelte: ^5.0.0
+
+  '@tanstack/svelte-table@9.3.7':
+    resolution: {integrity: sha512-CMLydCUNjB+ksYt8fkbAYFBVhVtCI2uZeIEtvq/hvL6Y57ifBLD2ogVrOxeKfVq3mmNsjj6tqUp9iVIfB8xdSQ==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      svelte: ^5.0.0
+
+  '@tanstack/table-core@9.3.7':
+    resolution: {integrity: sha512-0D9ii8HNe+Age0UbklhwG3AJfim+vXwuwljfa+UNfuNHG0nKFeVCahryRTKkLgBp5K5/gbhLkgz2nOE6uD1TEA==}
+    engines: {node: '>=20'}
 
   '@tauri-apps/api@2.12.4':
     resolution: {integrity: sha512-pVmfis+4zT8H0Qhp3xPZx9Ju7kpzvA6rr/PSJPyuwfvucTQ8sVt61NYU9KMkK703UFlYadFmjKA4HhybOtN0gg==}
@@ -1776,7 +1789,7 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@lucide/svelte@1.89.0(svelte@5.57.3(@typescript-eslint/types@8.72.2))':
+  '@lucide/svelte@1.96.0(svelte@5.57.3(@typescript-eslint/types@8.72.2))':
     dependencies:
       svelte: 5.57.3(@typescript-eslint/types@8.72.2)
 
@@ -2065,6 +2078,16 @@ snapshots:
     dependencies:
       '@tanstack/store': 0.11.3
       svelte: 5.57.3(@typescript-eslint/types@8.72.2)
+
+  '@tanstack/svelte-table@9.3.7(svelte@5.57.3(@typescript-eslint/types@8.72.2))':
+    dependencies:
+      '@tanstack/svelte-store': 0.12.4(svelte@5.57.3(@typescript-eslint/types@8.72.2))
+      '@tanstack/table-core': 9.3.7
+      svelte: 5.57.3(@typescript-eslint/types@8.72.2)
+
+  '@tanstack/table-core@9.3.7':
+    dependencies:
+      '@tanstack/store': 0.11.3
 
   '@tauri-apps/api@2.12.4': {}
 
