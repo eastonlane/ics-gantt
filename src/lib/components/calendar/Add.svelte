@@ -17,7 +17,7 @@
 
   let { open = $bindable(false) } = $props();
 
-  let calendarNameList = $derived($appCalendarState.map((x) => x.name));
+  const calendarNameList = $derived($appCalendarState.map((x) => x.name));
   let isSubmitting = $state(false);
 
   function isCalendarNameUsed(name: string): boolean {

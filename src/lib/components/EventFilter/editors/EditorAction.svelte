@@ -14,7 +14,7 @@
     submitDisableReason?: string;
     isEdit?: boolean;
   } = $props();
-  let isSubmitDisabled = $derived(!!submitDisableReason?.length);
+  const isSubmitDisabled = $derived(!!submitDisableReason?.length);
 </script>
 
 <div>

@@ -25,7 +25,7 @@
     onconfirm: (efp: EventFilterPreset) => void;
   } = $props();
 
-  let applicableFilterPresetList = $derived(
+  const applicableFilterPresetList = $derived(
     $eventFilterPresetState.filter(({ scope }) => {
       switch (scope.kind) {
         case 'all':
@@ -37,7 +37,7 @@
   );
 
   let selectedEventFilterPresetId = $state<string>();
-  let selectedEventFilterPreset = $derived(
+  const selectedEventFilterPreset = $derived(
     applicableFilterPresetList.find(
       (x) => x.id === selectedEventFilterPresetId,
     ),

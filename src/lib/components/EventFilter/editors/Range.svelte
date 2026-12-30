@@ -34,7 +34,7 @@
     defaultEnd ? fromDate(new Date(defaultEnd), getLocalTimeZone()) : undefined,
   );
 
-  let confirmDisableReason = $derived.by<string>(() => {
+  const confirmDisableReason = $derived.by<string>(() => {
     if (!startDate && !endDate) {
       return $i18n.t('filters.editor.range.cause.rangeBoundaryUnset');
     }

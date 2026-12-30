@@ -22,7 +22,7 @@
   let addDialogOpen = $state(false);
 
   let singleSelectedCalendar = $state<string>();
-  let selectedCalendarList = $derived.by(() => {
+  const selectedCalendarList = $derived.by(() => {
     if (singleSelectedCalendar?.length) {
       return [singleSelectedCalendar];
     }

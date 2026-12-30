@@ -40,7 +40,7 @@
   import { toast } from 'svelte-sonner';
 
   let appState = getContext<ReturnType<typeof createAppState>>(appStateKey);
-  let locale = $derived(appState.locale);
+  const locale = $derived(appState.locale);
 
   let isApplyingEvnetFilterPreset = $state(false);
   let isSavingEventFilterPreset = $state(false);
@@ -53,7 +53,7 @@
     };
   });
 
-  let appCalendar = $derived.by<AppIcsCalendar | null>(() => {
+  const appCalendar = $derived.by<AppIcsCalendar | null>(() => {
     if (!$appCalendarState.length) {
       return null;
     }
@@ -63,7 +63,7 @@
     }
     return item;
   });
-  let calendarId = $derived(appCalendar?.id);
+  const calendarId = $derived(appCalendar?.id);
   $effect(() => {
     let canceled = false;
     if (appCalendar) {
@@ -86,11 +86,11 @@
       canceled = true;
     };
   });
-  let icsEvents = $derived(
+  const icsEvents = $derived(
     $calendarContentState.find((x) => x.calendarId === calendarId)?.events ??
       [],
   );
-  let events = $derived(
+  const events = $derived(
     icsEvents?.filter(
       (x) =>
         filtersInScope
@@ -99,7 +99,7 @@
     ),
   );
 
-  let categories = $derived([
+  const categories = $derived([
     ...icsEvents
       .flatMap((x) => x.categories ?? [])
       .reduce((cur, val) => cur.add(val), new Set<string>()),
@@ -110,10 +110,10 @@
     scope: { kind: 'all' },
   });
   let filters = $state<EventFilter[]>([defaultDateRangeFilter()]);
-  let filtersInScope = $derived(
+  const filtersInScope = $derived(
     filters.filter((filter) => isFilterApplicable({ filter, calendarId })),
   );
-  let filtersInScopeMetadataList = $derived(
+  const filtersInScopeMetadataList = $derived(
     filtersInScope.map((x) => x.metadata),
   );
   function upsertFilter(f: EventFilter) {

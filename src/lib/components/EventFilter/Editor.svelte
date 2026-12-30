@@ -42,7 +42,7 @@
     removeFilter,
   }: Props = $props();
 
-  let editorDescriptionKey = $derived(
+  const editorDescriptionKey = $derived(
     selectedFilterIdentity &&
       `filters.editor.${selectedFilterIdentity.type}.description`,
   );

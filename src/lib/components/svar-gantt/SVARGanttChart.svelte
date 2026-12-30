@@ -25,10 +25,10 @@
 
   let { events, isDark = false, locale = 'en' }: IProperty = $props();
 
-  let localeUI = $derived(getLocaleUI(locale));
-  let localeCore = $derived(getLocaleCore(locale));
+  const localeUI = $derived(getLocaleUI(locale));
+  const localeCore = $derived(getLocaleCore(locale));
 
-  let tasks = $derived<AppTask[]>(
+  const tasks = $derived<AppTask[]>(
     events.map((ev, idx) => ({
       id: idx + 1,
       text: ev.summary,
@@ -42,11 +42,11 @@
       description: ev.description,
     })),
   );
-  let scales = $derived([
+  const scales = $derived([
     { unit: 'month', step: 1, format: getYearMonthFormat(locale) },
     { unit: 'day', step: 2, format: getDayFormat(locale) },
   ]);
-  let columns = $derived<false | Array<IColumnConfig> | undefined>([
+  const columns = $derived<false | Array<IColumnConfig> | undefined>([
     {
       id: 'text',
       header: $i18n.t('chart.taskName'),

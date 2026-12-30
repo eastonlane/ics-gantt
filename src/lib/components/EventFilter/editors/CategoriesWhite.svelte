@@ -32,7 +32,7 @@
 
   // svelte-ignore state_referenced_locally
   let seletedCategories = $state(defaultValue);
-  let formErr = $derived.by(() => {
+  const formErr = $derived.by(() => {
     if (!seletedCategories?.length) {
       return $i18n.t('filters.editor.whitelist.cause.noCategories');
     }

@@ -28,17 +28,17 @@
 
   let isWriting = $state(false);
 
-  let targetCalendarId = $derived(
+  const targetCalendarId = $derived(
     metadataList
       .flatMap(({ scope }) =>
         scope.kind === 'calendarSingle' ? [scope.calendarId] : [],
       )
       .find((x) => !!x),
   );
-  let targetCalendarName = $derived(
+  const targetCalendarName = $derived(
     $appCalendarState.find((x) => x.id === targetCalendarId)?.name,
   );
-  let filterPresetNames = $derived(
+  const filterPresetNames = $derived(
     $eventFilterPresetState.reduce(
       (cur, val) => cur.add(val.name),
       new Set<string>(),
