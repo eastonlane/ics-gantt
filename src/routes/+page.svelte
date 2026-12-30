@@ -68,11 +68,14 @@
     let canceled = false;
     if (appCalendar) {
       toastSilentPromise(
-        async () =>
-          await loadCalendarContent(appCalendar, () => {
-            if (!canceled) {
-              toast.success($i18n.t('calendar.sync.asyncSuccess'));
-            }
+        () =>
+          loadCalendarContent(appCalendar, {
+            loadInBackground: true,
+            asyncLoadDoneCallback: () => {
+              if (!canceled) {
+                toast.success($i18n.t('calendar.sync.asyncSuccess'));
+              }
+            },
           }),
         {
           loading: $i18n.t('calendar.sync.loading'),

@@ -23,9 +23,9 @@ importers:
       '@svar-ui/svelte-gantt':
         specifier: ^2.8.2
         version: 2.8.3(svelte@5.57.3(@typescript-eslint/types@8.72.2))
-      '@tanstack/svelte-pacer':
-        specifier: ^0.2.0
-        version: 0.2.0(svelte@5.57.3(@typescript-eslint/types@8.72.2))
+      '@tanstack/pacer':
+        specifier: ^0.23.2
+        version: 0.23.2
       '@tauri-apps/api':
         specifier: ^2
         version: 2.12.4
@@ -598,18 +598,12 @@ packages:
     resolution: {integrity: sha512-MiBx6Ybr65MFatCnk8IJzhGxd4hvsvEap4aT0gXOC274rV4hm0UPNHxznB5KGYtu84aXrIAsJEBElqzdPe+eeg==}
     engines: {node: '>=18'}
 
-  '@tanstack/pacer@0.23.1':
-    resolution: {integrity: sha512-ROZj19aPPGYebeRPhFZNRlqNaR2e4vkcLbgiXfbi5uJu8WiW/etsYmkcAcoSQRGOwGZbbioWRX7xssewDRVRhw==}
+  '@tanstack/pacer@0.23.2':
+    resolution: {integrity: sha512-phrgvcYtcrc9EQ01mL1paTrkchte0tra2tbJm1clSrvmedkUm6stM8kU5CRowvzw+q7aJxnPQ6KSsYPX9MX3jQ==}
     engines: {node: '>=20'}
 
   '@tanstack/store@0.11.3':
     resolution: {integrity: sha512-/Mt3h2Qe67HmRMc5SJ+8jM2Fp7O4fBbwOlS0ujUvx34KgAvkvdLSHrJatv0PJG5fbvlDsACTawMMY4ptCpVI8w==}
-
-  '@tanstack/svelte-pacer@0.2.0':
-    resolution: {integrity: sha512-qaGrIqZGNKgAUtLLgDifnkGQuPosbafKTmagAxP/GaoSDzyywiKDHbIBGJCBWMEUrjQ/955Ogr6Yru5FKqdisw==}
-    engines: {node: '>=20'}
-    peerDependencies:
-      svelte: ^5.25.0
 
   '@tanstack/svelte-store@0.12.4':
     resolution: {integrity: sha512-WVEI3u8452msPICA6FNzs2hhcTG0XTZDdh9HvxCoIecR1aNMiYNIVKnb4SiGJWhRSK6Fv2kSn08/x1tBCuHa2w==}
@@ -2060,18 +2054,12 @@ snapshots:
 
   '@tanstack/devtools-event-client@0.5.1': {}
 
-  '@tanstack/pacer@0.23.1':
+  '@tanstack/pacer@0.23.2':
     dependencies:
       '@tanstack/devtools-event-client': 0.5.1
       '@tanstack/store': 0.11.3
 
   '@tanstack/store@0.11.3': {}
-
-  '@tanstack/svelte-pacer@0.2.0(svelte@5.57.3(@typescript-eslint/types@8.72.2))':
-    dependencies:
-      '@tanstack/pacer': 0.23.1
-      '@tanstack/svelte-store': 0.12.4(svelte@5.57.3(@typescript-eslint/types@8.72.2))
-      svelte: 5.57.3(@typescript-eslint/types@8.72.2)
 
   '@tanstack/svelte-store@0.12.4(svelte@5.57.3(@typescript-eslint/types@8.72.2))':
     dependencies:

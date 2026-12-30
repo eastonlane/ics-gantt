@@ -4,17 +4,18 @@ import type { CalendarContent } from '$lib/types/calendar-content';
 import type { AppIcsCalendar, AppUrlCalendar } from '$lib/types/calendar-data';
 import { newModelId } from '$lib/utils/model-id';
 import { throwErrCodeIfAny } from '$lib/utils/result';
-import { createRateLimiter } from '@tanstack/svelte-pacer';
+import { AsyncRateLimiter } from '@tanstack/pacer';
 import { convertIcsCalendar, type IcsCalendar } from 'ts-ics';
+import type { LoadCalendarContentProps } from './props';
 
 const limiters = new Map<
   string,
-  ReturnType<typeof createRateLimiter<typeof doLoadCalendarContent>>
+  AsyncRateLimiter<typeof doLoadCalendarContent>
 >();
 
 export async function loadCalendarContent(
   calendar: AppIcsCalendar,
-  asyncLoadDoneCallback?: (cal: CalendarContent) => void,
+  opts: LoadCalendarContentProps,
 ): Promise<void> {
   if (calendar.type !== 'url') {
     return;
@@ -22,23 +23,23 @@ export async function loadCalendarContent(
   if (!limiters.has(calendar.id)) {
     limiters.set(
       calendar.id,
-      createRateLimiter(doLoadCalendarContent, {
+      new AsyncRateLimiter(doLoadCalendarContent, {
         limit: 3,
         window: 5000,
       }),
     );
   }
-  limiters.get(calendar.id)?.maybeExecute(calendar, asyncLoadDoneCallback);
+  await limiters.get(calendar.id)?.maybeExecute(calendar, opts);
 }
 
 async function doLoadCalendarContent(
   calendar: AppUrlCalendar,
-  asyncLoadDoneCallback?: (cal: CalendarContent) => void,
+  opts: LoadCalendarContentProps,
 ): Promise<void> {
   const storedCalendarContent =
     await CalendarContentStore.web.readCalendarContent(calendar);
 
-  if (!storedCalendarContent) {
+  if (!storedCalendarContent || !opts.loadInBackground) {
     const { content } = await syncCalendarContent(
       calendar,
       storedCalendarContent,
@@ -54,7 +55,7 @@ async function doLoadCalendarContent(
     ({ content, isUpdated }) => {
       if (content && isUpdated) {
         upsertCalendarContent(content);
-        asyncLoadDoneCallback?.(content);
+        opts.asyncLoadDoneCallback?.(content);
       }
     },
   );
