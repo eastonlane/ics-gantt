@@ -213,6 +213,18 @@ const zhCN = {
         invalidICS: '解析 ICS 失败，请检查内容的有效性。',
       },
     },
+    modify: {
+      name: {
+        label: '日历名称',
+        description: '修改日历的名称（当前名称：{{name,bold}}）',
+      },
+      confirm: {
+        label: '确认',
+        loading: '正在更改日历。',
+        success: '成功更改日历。',
+      },
+      cancel: { label: '取消' },
+    },
   },
 
   // for common errors only
@@ -254,6 +266,54 @@ const zhCN = {
       remainingDays_other: '{{count}} 天',
       remainingHours_other: '{{count}} 小时',
       description: '描述',
+    },
+  },
+
+  data: {
+    heading: {
+      calendar: '日历数据表',
+    },
+    calendar: {
+      columns: {
+        name: '名称',
+        type: '类型',
+        createTime: '创建时间',
+        syncTime: '最近同步时间',
+        url: '订阅',
+      },
+      filter: {
+        name: { placeholder: '根据名称过滤' },
+        type: {
+          label: '类型',
+          item: '{{name}}({{count}})',
+        },
+      },
+      url: {
+        title: '点击可以查看并复制完成链接',
+        copy: {
+          title: '点击将复制链接',
+          success: '链接已复制。',
+        },
+      },
+      actions: {
+        openMenu: '打开菜单',
+        add: { label: '添加新日历' },
+        modify: { label: '更改' },
+        delete: {
+          label: '删除',
+          loading: '正在删除日历。',
+          success: '成功删除日历。',
+        },
+        sync: {
+          label: '立刻同步',
+          loading: '正在同步日历（{{name}}）。',
+          success: '成功同步日历。',
+        },
+      },
+      typeName: {
+        url: '订阅',
+        file: '导入',
+      },
     },
   },
 } as const;

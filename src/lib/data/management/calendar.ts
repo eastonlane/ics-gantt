@@ -28,4 +28,3 @@ export async function removeCalendarData(
   }
   return okResult(undefined);
 }
-

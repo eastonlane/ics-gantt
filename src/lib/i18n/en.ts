@@ -218,6 +218,18 @@ const en = {
         invalidICS: "The provided item's content isn't valid ICS.",
       },
     },
+    modify: {
+      name: {
+        label: 'Calendar Name',
+        description: "Modify calendar's name (current: {{name,bold}})",
+      },
+      confirm: {
+        label: 'Confirm',
+        loading: 'Modifying calendar...',
+        success: 'Calendar is modified successfully.',
+      },
+      cancel: { label: 'Cancel' },
+    },
   },
 
   // for common errors only
@@ -261,6 +273,54 @@ const en = {
       remainingHours_one: '{{count}} hour',
       remainingHours_other: '{{count}} hours',
       description: 'Description',
+    },
+  },
+
+  data: {
+    heading: {
+      calendar: 'Calendar Data List',
+    },
+    calendar: {
+      columns: {
+        name: 'Name',
+        type: 'Calendar Type',
+        createTime: 'Create Time',
+        syncTime: 'Last Sync Time',
+        url: 'Subscription URL',
+      },
+      filter: {
+        name: { placeholder: 'Filter name' },
+        type: {
+          label: 'Type',
+          item: '{{name}}({{count}})',
+        },
+      },
+      url: {
+        title: 'Click to check full URL and copy.',
+        copy: {
+          title: 'Click to copy the URL',
+          success: 'URL is copied.',
+        },
+      },
+      actions: {
+        openMenu: 'Open Menu',
+        add: { label: 'Add Calendar' },
+        modify: { label: 'Modify' },
+        delete: {
+          label: 'Delete',
+          loading: 'Deleting calendar...',
+          success: 'Calendar is deleted successfully.',
+        },
+        sync: {
+          label: 'Sync now',
+          loading: 'Syncing calendar({{name}})...',
+          success: 'Success syncing.',
+        },
+      },
+      typeName: {
+        url: 'Subscribed',
+        file: 'Imported',
+      },
     },
   },
 } as const;
