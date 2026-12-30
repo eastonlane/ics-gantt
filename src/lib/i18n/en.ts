@@ -114,6 +114,9 @@ const en = {
   },
 
   filterPreset: {
+    preview: {
+      tittle: 'Previewing filters from preset {{name, bold}}',
+    },
     save: {
       'trigger.label': 'Save Preset',
       name: {
@@ -156,6 +159,17 @@ const en = {
       },
       close: {
         label: 'Close',
+      },
+    },
+    modify: {
+      name: {
+        label: 'Filter Preset Name',
+        description: "Modify filter preset's name (current: {{name,bold}})",
+      },
+      confirm: {
+        label: 'Confirm',
+        loading: 'Modifying event filter preset...',
+        success: 'Event filter preset is modified successfully.',
       },
     },
   },
@@ -279,6 +293,7 @@ const en = {
   data: {
     heading: {
       calendar: 'Calendar Data List',
+      filterPreset: 'Event Filter Preset Data List',
     },
     calendar: {
       columns: {
@@ -320,6 +335,46 @@ const en = {
       typeName: {
         url: 'Subscribed',
         file: 'Imported',
+      },
+    },
+    filterPreset: {
+      filter: {
+        name: { placeholder: 'Filter name' },
+        scope: {
+          label: 'Scope',
+          itemScopeAll: 'All Calendars',
+          itemScopeSingleCalendar: 'Calendar {{name}}',
+        },
+      },
+      scopeDescriber: {
+        all: 'All calendars',
+        calendarSingle: 'Scoped to calendar {{calendarName, bold}}',
+      },
+      columns: {
+        name: 'Name',
+        createTime: 'Create Time',
+        scope: 'Filter Preset Scope',
+      },
+      actions: {
+        openMenu: 'Open Menu',
+        prune: {
+          label: 'Prune broken presets',
+          loading: 'Deleting broken presets...',
+          success: 'All broken preset(s) are deleted.',
+        },
+        modify: {
+          label: 'Modify',
+          loading: 'Modifying filter preset...',
+          sucess: 'Filter preset is modified successfully.',
+        },
+        delete: {
+          label: 'Delete',
+          loading: 'Deleting filter preset...',
+          success: 'Filter preset is deleted successfully.',
+        },
+        preview: {
+          label: 'Preview',
+        },
       },
     },
   },

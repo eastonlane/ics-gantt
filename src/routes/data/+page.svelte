@@ -3,10 +3,12 @@
   import { page } from '$app/state';
   import * as Tabs from '$lib/components/ui/tabs';
   import CalendarData from '$lib/data/presentation/CalendarData.svelte';
+  import FilterPresetData from '$lib/data/presentation/FilterPresetData.svelte';
   import i18n from '$lib/i18n';
 
   const tabId = {
     calendar: 'calendar',
+    filterPreset: 'filterPreset',
   };
 
   let currentTab = $state(tabId.calendar);
@@ -23,10 +25,17 @@
       <Tabs.Trigger value={tabId.calendar}>
         {$i18n.t('data.heading.calendar')}
       </Tabs.Trigger>
+      <Tabs.Trigger value={tabId.filterPreset}>
+        {$i18n.t('data.heading.filterPreset')}
+      </Tabs.Trigger>
     </Tabs.List>
 
     <Tabs.Content value={tabId.calendar}>
       <CalendarData />
+    </Tabs.Content>
+
+    <Tabs.Content value={tabId.filterPreset}>
+      <FilterPresetData />
     </Tabs.Content>
   </Tabs.Root>
 </div>

@@ -111,6 +111,9 @@ const zhCN = {
   },
 
   filterPreset: {
+    preview: {
+      tittle: '正在预览筛选方案{{name, bold}}',
+    },
     save: {
       'trigger.label': '保存筛选方案',
       name: {
@@ -152,6 +155,17 @@ const zhCN = {
       },
       close: {
         label: '关闭',
+      },
+    },
+    modify: {
+      name: {
+        label: '筛选方案名称',
+        description: '修改筛选方案名称（当前名称：{{name,bold}}）',
+      },
+      confirm: {
+        label: '确认',
+        loading: '正在更改筛选方案。',
+        success: '成功更改筛选方案。',
       },
     },
   },
@@ -272,6 +286,7 @@ const zhCN = {
   data: {
     heading: {
       calendar: '日历数据表',
+      filterPreset: '筛选方案数据表',
     },
     calendar: {
       columns: {
@@ -313,6 +328,46 @@ const zhCN = {
       typeName: {
         url: '订阅',
         file: '导入',
+      },
+    },
+    filterPreset: {
+      filter: {
+        name: { placeholder: '根据名称过滤' },
+        scope: {
+          label: '作用范围',
+          itemScopeAll: '所有日历',
+          itemScopeSingleCalendar: '仅日历{{name}}',
+        },
+      },
+      scopeDescriber: {
+        all: '所有日历',
+        calendarSingle: '日历{{calendarName, bold}}专用',
+      },
+      columns: {
+        name: '名称',
+        createTime: '创建时间',
+        scope: '作用范围',
+      },
+      actions: {
+        openMenu: '打开菜单',
+        prune: {
+          label: '删除已失效方案',
+          loading: '正在删除已失效方案。',
+          success: '成功删除已失效方案。',
+        },
+        modify: {
+          label: '更改',
+          loading: '正在更改筛选方案。',
+          sucess: '成功更改筛选方案。',
+        },
+        delete: {
+          label: '删除',
+          loading: '正在删除筛选方案。',
+          success: '成功删除筛选方案。',
+        },
+        preview: {
+          label: '预览',
+        },
       },
     },
   },
