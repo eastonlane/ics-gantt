@@ -50,7 +50,10 @@
 <Dialog.Root bind:open>
   <Dialog.Content>
     <form
-      onsubmit={(e) => confirmModifyCalendar(new FormData(e.currentTarget))}
+      onsubmit={(e) => {
+        e.preventDefault();
+        confirmModifyCalendar(new FormData(e.currentTarget));
+      }}
     >
       <Field.Field>
         <Field.Content>

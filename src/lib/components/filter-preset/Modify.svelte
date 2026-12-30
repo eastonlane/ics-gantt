@@ -50,7 +50,10 @@
 <Dialog.Root bind:open>
   <Dialog.Content>
     <form
-      onsubmit={(e) => confirmModifyFilterPreset(new FormData(e.currentTarget))}
+      onsubmit={(e) => {
+        e.preventDefault();
+        confirmModifyFilterPreset(new FormData(e.currentTarget));
+      }}
     >
       <Field.Field>
         <Field.Content>
