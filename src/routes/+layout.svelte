@@ -35,11 +35,14 @@
 
   onMount(() => {
     initCalendarState();
-    CalendarContentStore.web.init();
-    Promise.all([rebuildCalendarData(), rebuildFilterPresetData()]).catch(
-      (error) => {
-        console.error($i18n.t('loadCalendarsError'), error);
-      },
+    CalendarContentStore.web.init().then(
+      async () =>
+        await Promise.all([
+          rebuildCalendarData(),
+          rebuildFilterPresetData(),
+        ]).catch((error) => {
+          console.error($i18n.t('loadCalendarsError'), error);
+        }),
     );
   });
 
