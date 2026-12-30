@@ -182,16 +182,14 @@
     );
   }
 
-  let translateCalendarType = $derived(
-    (type: StoredCalendar['type']): string => {
-      switch (type) {
-        case 'file':
-          return $i18n.t('data.calendar.typeName.file');
-        case 'url':
-          return $i18n.t('data.calendar.typeName.url');
-      }
-    },
-  );
+  let translateCalendarType = $derived((type: CalendarTypeUnion): string => {
+    switch (type) {
+      case 'file':
+        return $i18n.t('data.calendar.typeName.file');
+      case 'url':
+        return $i18n.t('data.calendar.typeName.url');
+    }
+  });
 
   let copiedCalendarId = $state<string>();
 

@@ -30,7 +30,7 @@ export interface StoredUrlCalendar extends BaseUrlCalendar {
 export type BaseCalendar = BaseFileCalendar | BaseUrlCalendar;
 export type StoredCalendar = StoredFileCalendar | StoredUrlCalendar;
 
-export type CalendarTypeUnion = CalendarTypeUnion;
+export type CalendarTypeUnion = BaseCalendar['type'];
 
 type StoredCalendarInput =
   | (Omit<StoredFileCalendar, 'id', 'path'> & { id?: string })

@@ -1,4 +1,8 @@
-import type { BaseCalendar, StoredCalendar } from '$lib/types/calendar-data';
+import type {
+  BaseCalendar,
+  CalendarTypeUnion,
+  StoredCalendar,
+} from '$lib/types/calendar-data';
 import type { IpcResponse } from '$lib/types/ipc-reponse';
 import type { Result } from '$lib/types/result';
 import { fromIpcResponse } from '$lib/utils/result';
@@ -29,7 +33,7 @@ export async function removeStoredCalendar(id: string): Promise<Result<void>> {
 }
 
 interface UpdateCalendarDto {
-  type: BaseCalendar['type'];
+  type: CalendarTypeUnion;
   name: string;
 }
 export async function updateStoredCalendar(
