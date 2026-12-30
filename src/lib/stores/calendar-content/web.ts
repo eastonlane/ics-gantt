@@ -1,5 +1,5 @@
 import type { CalendarContent } from '$lib/types/calendar-content';
-import type { AppUrlCalendar } from '$lib/types/calendar-data';
+import type { StoredUrlCalendar } from '$lib/types/calendar-data';
 import { openDB, type IDBPDatabase } from 'idb';
 
 const DB_NAME = 'ics_gantt';
@@ -47,7 +47,7 @@ async function ensureInit() {
 }
 
 export async function readCalendarContent(
-  calendar: AppUrlCalendar,
+  calendar: StoredUrlCalendar,
 ): Promise<CalendarContent | undefined> {
   await ensureInit();
   return (await db.getFromIndex(

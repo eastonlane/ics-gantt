@@ -7,7 +7,7 @@
   import { rebuildCalendarData } from '$lib/data/management';
   import i18n from '$lib/i18n';
   import { CalendarStore } from '$lib/stores';
-  import type { AppIcsCalendar } from '$lib/types/calendar-data';
+  import type { StoredCalendar } from '$lib/types/calendar-data';
   import { parseTemplate } from '$lib/utils/i18n-template';
   import { throwErrCodeIfAny } from '$lib/utils/result';
   import { toast } from 'svelte-sonner';
@@ -18,7 +18,7 @@
     postConfirm,
   }: {
     open: boolean;
-    calendar: AppIcsCalendar;
+    calendar: StoredCalendar;
     postConfirm?: () => void;
   } = $props();
 

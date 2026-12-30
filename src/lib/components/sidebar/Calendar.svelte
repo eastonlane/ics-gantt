@@ -11,7 +11,7 @@
     removeCalendarData,
   } from '$lib/data/management';
   import i18n from '$lib/i18n';
-  import { appCalendarState } from '$lib/states/calendar';
+  import { storedCalendarState } from '$lib/states/calendar';
   import { copyToClipBoard } from '$lib/utils/clipboard';
   import { toToastErr } from '$lib/utils/toast-i18n';
   import {
@@ -97,7 +97,7 @@
 
           <Collapsible.Content>
             <Sidebar.MenuSub>
-              {#each $appCalendarState as { id, name, ...restProps } (id)}
+              {#each $storedCalendarState as { id, name, ...restProps } (id)}
                 <Sidebar.MenuSubItem>
                   <ContextMenu.Root>
                     <ContextMenu.Trigger>
@@ -150,7 +150,7 @@
       <Plus />
     </Sidebar.GroupAction>
     <Sidebar.Menu>
-      {#each $appCalendarState as { id, name, ...restProps } (id)}
+      {#each $storedCalendarState as { id, name, ...restProps } (id)}
         {@const isVisible = !!selectedCalendarList.find((x) => x === id)}
         <Sidebar.MenuItem>
           <ContextMenu.Root>

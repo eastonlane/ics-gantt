@@ -6,7 +6,7 @@
 
   interface Props {
     locale: SupportedLocale;
-    time: Date | undefined | false;
+    time: Date | number | undefined | false;
     dateFormatter: Intl.DateTimeFormat;
     fallbackString?: string;
   }

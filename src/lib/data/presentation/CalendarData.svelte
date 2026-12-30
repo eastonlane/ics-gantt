@@ -22,10 +22,10 @@
   import { loadCalendarContent } from '$lib/data/management/calendar-content';
   import i18n from '$lib/i18n';
   import type { createAppState } from '$lib/state.svelte';
-  import { appCalendarState } from '$lib/states/calendar';
+  import { storedCalendarState } from '$lib/states/calendar';
   import type {
-    AppIcsCalendar,
     CalendarTypeUnion,
+    StoredCalendar,
   } from '$lib/types/calendar-data';
   import { copyToClipBoard } from '$lib/utils/clipboard';
   import { throwErrCodeIfAny } from '$lib/utils/result';
@@ -49,7 +49,6 @@
     rowSelectionFeature,
     rowSortingFeature,
     sortFn_alphanumeric,
-    sortFn_datetime,
     sortFn_text,
     tableFeatures,
   } from '@tanstack/svelte-table';
@@ -68,7 +67,7 @@
     filterFns: { includesString: filterFn_includesString },
     sortFns: { alphanumeric: sortFn_alphanumeric, text: sortFn_text },
   });
-  const columnHelper = createColumnHelper<typeof features, AppIcsCalendar>();
+  const columnHelper = createColumnHelper<typeof features, StoredCalendar>();
   const columnId = {
     name: 'name',
     type: 'type',
@@ -83,10 +82,10 @@
 
   let calendarAddDialogOpen = $state(false);
   let calendarModifyDialogOpen = $state(false);
-  let calendarToModify = $state<AppIcsCalendar>();
-  const calendarMetadataList = $derived($appCalendarState);
+  let calendarToModify = $state<StoredCalendar>();
+  const calendarMetadataList = $derived($storedCalendarState);
   const calendarTypeCountMap = $derived([
-    ...$appCalendarState
+    ...$storedCalendarState
       .map((x) => x.type)
       .reduce(
         (map, val) =>
@@ -115,7 +114,6 @@
             onclick: column.getToggleSortingHandler(),
           }),
         cell: ({ row }) => dateFormatter.format(row.original.created),
-        sortFn: sortFn_datetime,
       }),
       columnHelper.accessor('url', {
         header: $i18n.t('data.calendar.columns.url'),
@@ -185,7 +183,7 @@
   }
 
   let translateCalendarType = $derived(
-    (type: AppIcsCalendar['type']): string => {
+    (type: StoredCalendar['type']): string => {
       switch (type) {
         case 'file':
           return $i18n.t('data.calendar.typeName.file');
@@ -212,12 +210,12 @@
     );
   }
 
-  function startModifyCalendar(calendar: AppIcsCalendar) {
+  function startModifyCalendar(calendar: StoredCalendar) {
     calendarModifyDialogOpen = true;
     calendarToModify = calendar;
   }
 
-  function requestSync(calendar: AppIcsCalendar) {
+  function requestSync(calendar: StoredCalendar) {
     if (calendar.type !== 'url') {
       return;
     }
@@ -408,7 +406,7 @@
   {/if}
 {/snippet}
 
-{#snippet tableAction({ calendar }: { calendar: AppIcsCalendar })}
+{#snippet tableAction({ calendar }: { calendar: StoredCalendar })}
   <DropdownMenu.Root>
     <DropdownMenu.Trigger>
       {#snippet child({ props })}

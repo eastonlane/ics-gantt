@@ -7,7 +7,7 @@
   import { Input } from '$lib/components/ui/input';
   import { rebuildFilterPresetData } from '$lib/data/management';
   import i18n from '$lib/i18n';
-  import { appCalendarState } from '$lib/states/calendar';
+  import { storedCalendarState } from '$lib/states/calendar';
   import { eventFilterPresetState } from '$lib/states/filter-preset';
   import { FilterPresetStore } from '$lib/stores';
   import type { EventFilterMetadataUnion } from '$lib/types/ics-event-filter';
@@ -37,7 +37,7 @@
       .find((x) => !!x),
   );
   const targetCalendarName = $derived(
-    $appCalendarState.find((x) => x.id === targetCalendarId)?.name,
+    $storedCalendarState.find((x) => x.id === targetCalendarId)?.name,
   );
   const filterPresetNames = $derived(
     $eventFilterPresetState.reduce(

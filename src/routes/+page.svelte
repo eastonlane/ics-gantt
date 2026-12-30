@@ -18,7 +18,7 @@
   import { loadCalendarContent } from '$lib/data/management/calendar-content';
   import i18n from '$lib/i18n';
   import type { createAppState } from '$lib/state.svelte';
-  import { appCalendarState } from '$lib/states/calendar';
+  import { storedCalendarState } from '$lib/states/calendar';
   import { calendarContentState } from '$lib/states/calendar-content';
   import { sidebarContent } from '$lib/states/sidebar';
   import type { EventFilterPreset } from '$lib/types/filter-data';
@@ -62,7 +62,7 @@
     }
   });
   const appCalendar = $derived(
-    $appCalendarState.find(({ id }) => id === calendarId),
+    $storedCalendarState.find(({ id }) => id === calendarId),
   );
 
   $effect(() => {

@@ -1,10 +1,10 @@
 import { upsertCalendarContent } from '$lib/states/calendar-content';
 import { CalendarContentStore } from '$lib/stores';
-import type { AppIcsCalendar } from '$lib/types/calendar-data';
+import type { StoredCalendar } from '$lib/types/calendar-data';
 import { convertIcsCalendar } from 'ts-ics';
 
 export async function loadCalendarContent(
-  calendar: AppIcsCalendar,
+  calendar: StoredCalendar,
 ): Promise<void> {
   const result = await CalendarContentStore.tauri.readCalendarContent(calendar);
   if (!result.ok) {

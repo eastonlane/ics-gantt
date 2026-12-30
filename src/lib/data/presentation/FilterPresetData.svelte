@@ -14,7 +14,7 @@
   import { appStateKey } from '$lib/const';
   import i18n from '$lib/i18n';
   import type { createAppState } from '$lib/state.svelte';
-  import { appCalendarState } from '$lib/states/calendar';
+  import { storedCalendarState } from '$lib/states/calendar';
   import { eventFilterPresetState } from '$lib/states/filter-preset';
   import { FilterPresetStore } from '$lib/stores';
   import type { EventFilterPreset } from '$lib/types/filter-data';
@@ -80,7 +80,7 @@
   let modifyDialogOpen = $state(false);
   let filterPresetToModify = $state<EventFilterPreset>();
 
-  let calendarMetadataList = $derived($appCalendarState);
+  let calendarMetadataList = $derived($storedCalendarState);
   let filterPresetList = $derived(
     $eventFilterPresetState.map((x) => ({
       ...x,

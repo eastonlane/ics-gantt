@@ -14,7 +14,6 @@
   } from '$lib/data/management';
   import i18n, { i18next } from '$lib/i18n';
   import { createAppState } from '$lib/state.svelte';
-  import { initCalendarState } from '$lib/states/calendar';
   import { sidebarContent } from '$lib/states/sidebar';
   import { CalendarContentStore } from '$lib/stores';
   import type { SupportedLocale } from '$lib/types/locale';
@@ -34,7 +33,6 @@
   let { children } = $props();
 
   onMount(() => {
-    initCalendarState();
     CalendarContentStore.web.init().then(
       async () =>
         await Promise.all([

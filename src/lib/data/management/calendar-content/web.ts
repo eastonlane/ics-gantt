@@ -1,7 +1,10 @@
 import { upsertCalendarContent } from '$lib/states/calendar-content';
 import { CalendarContentStore, CalendarStore } from '$lib/stores';
 import type { CalendarContent } from '$lib/types/calendar-content';
-import type { AppIcsCalendar, AppUrlCalendar } from '$lib/types/calendar-data';
+import type {
+  StoredCalendar,
+  StoredUrlCalendar,
+} from '$lib/types/calendar-data';
 import { newModelId } from '$lib/utils/model-id';
 import { throwErrCodeIfAny } from '$lib/utils/result';
 import { AsyncRateLimiter } from '@tanstack/pacer';
@@ -14,7 +17,7 @@ const limiters = new Map<
 >();
 
 export async function loadCalendarContent(
-  calendar: AppIcsCalendar,
+  calendar: StoredCalendar,
   opts: LoadCalendarContentProps,
 ): Promise<void> {
   if (calendar.type !== 'url') {
@@ -33,7 +36,7 @@ export async function loadCalendarContent(
 }
 
 async function doLoadCalendarContent(
-  calendar: AppUrlCalendar,
+  calendar: StoredUrlCalendar,
   opts: LoadCalendarContentProps,
 ): Promise<void> {
   const storedCalendarContent =
@@ -64,7 +67,7 @@ async function doLoadCalendarContent(
 const etagRequestHeader = 'If-None-Match';
 
 async function syncCalendarContent(
-  calendar: AppUrlCalendar,
+  calendar: StoredUrlCalendar,
   storedCalendarContent?: CalendarContent,
 ): Promise<{ content: CalendarContent | undefined; isUpdated?: boolean }> {
   const resp = await fetch(calendar.url, {

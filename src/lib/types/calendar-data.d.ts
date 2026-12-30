@@ -11,12 +11,6 @@ export interface BaseFileCalendar extends Calendar {
   type: 'file';
 }
 
-export interface AppFileCalendar extends BaseFileCalendar {
-  created: Date;
-  updated: Date;
-  isVisible?: boolean;
-}
-
 export interface StoredFileCalendar extends BaseFileCalendar {
   created: number;
   updated: number;
@@ -27,13 +21,6 @@ export interface BaseUrlCalendar extends Calendar {
   url: string;
 }
 
-export interface AppUrlCalendar extends BaseUrlCalendar {
-  created: Date;
-  updated: Date;
-  lastSync: Date; // UTC
-  isVisible?: boolean;
-}
-
 export interface StoredUrlCalendar extends BaseUrlCalendar {
   created: number;
   updated: number;
@@ -41,7 +28,6 @@ export interface StoredUrlCalendar extends BaseUrlCalendar {
 }
 
 export type BaseCalendar = BaseFileCalendar | BaseUrlCalendar;
-export type AppIcsCalendar = AppFileCalendar | AppUrlCalendar;
 export type StoredCalendar = StoredFileCalendar | StoredUrlCalendar;
 
 export type CalendarTypeUnion = CalendarTypeUnion;

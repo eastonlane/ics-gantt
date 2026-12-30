@@ -8,7 +8,7 @@
   import { rebuildCalendarData } from '$lib/data/management';
   import { getCurrentEnv } from '$lib/env';
   import i18n from '$lib/i18n';
-  import { appCalendarState } from '$lib/states/calendar';
+  import { storedCalendarState } from '$lib/states/calendar';
   import { CalendarStore } from '$lib/stores';
   import { throwErrCodeIfAny } from '$lib/utils/result';
   import { toastPromiseAsync } from '$lib/utils/toast';
@@ -17,7 +17,7 @@
 
   let { open = $bindable(false) } = $props();
 
-  const calendarNameList = $derived($appCalendarState.map((x) => x.name));
+  const calendarNameList = $derived($storedCalendarState.map((x) => x.name));
   let isSubmitting = $state(false);
 
   function isCalendarNameUsed(name: string): boolean {
