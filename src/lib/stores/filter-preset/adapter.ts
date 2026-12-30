@@ -45,3 +45,24 @@ export async function readFilters(): Promise<Result<EventFilterPreset[]>> {
       return await tauri.readFilters();
   }
 }
+
+export async function removeFilters(idList: string[]): Promise<Result<void>> {
+  switch (getCurrentEnv()) {
+    case 'web':
+      return okResult(web.removeFilters(idList));
+    case 'tauri':
+      return await tauri.removeFilters(idList);
+  }
+}
+
+export async function updateFilterPreset(
+  id: string,
+  filterPreset: EventFilterPreset,
+): Promise<Result<void>> {
+  switch (getCurrentEnv()) {
+    case 'web':
+      return okResult(web.updateFilterPreset(id, filterPreset));
+    case 'tauri':
+      return await tauri.updateFilterPreset(id, filterPreset);
+  }
+}
