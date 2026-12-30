@@ -158,7 +158,7 @@ const zhCN = {
       error: '加载日历失败，请稍后重试。',
     },
     heading: '日历',
-    copyUrl: '复制网址',
+    copyUrl: '复制订阅链接',
     remove: {
       label: '删除',
       loading: '正在删除日历',
@@ -166,8 +166,8 @@ const zhCN = {
     },
     add: {
       tittle: '添加新日历',
-      fileTab: '文件',
-      urlTab: '链接',
+      fileTab: '导入',
+      urlTab: '订阅',
       name: {
         label: '名称',
       },
@@ -175,7 +175,7 @@ const zhCN = {
         label: '选择 ICS 文件',
       },
       url: {
-        label: '链接',
+        label: '订阅链接',
       },
       checkUrl: {
         loading: '正在检查链接的有效性',
@@ -193,7 +193,7 @@ const zhCN = {
       },
       error: {
         duplicateName: '已存在同名日历。',
-        invalidContentType: '该网址未返回 ICS 日历。',
+        invalidContentType: '该链接未返回 ICS 日历。',
         invalidURL: '给定的链接无效。',
         invalidICS: '解析 ICS 失败，请检查内容的有效性。',
       },

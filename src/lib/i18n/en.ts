@@ -163,7 +163,7 @@ const en = {
         'Failed to fetch the calendar content. Please concider retry it later.',
     },
     heading: 'Calendars',
-    copyUrl: 'Copy URL',
+    copyUrl: 'Copy Subscription URL',
     remove: {
       label: 'Remove',
       loading: 'Removing calendar',
@@ -171,8 +171,8 @@ const en = {
     },
     add: {
       tittle: 'Add a new calendar',
-      fileTab: 'File',
-      urlTab: 'URL',
+      fileTab: 'Import',
+      urlTab: 'Subscription',
       name: {
         label: 'Name',
       },
@@ -180,7 +180,7 @@ const en = {
         label: 'Select your ICS file',
       },
       url: {
-        label: 'URL',
+        label: 'Subscription URL',
       },
       checkUrl: {
         loading: 'Checking URL',
