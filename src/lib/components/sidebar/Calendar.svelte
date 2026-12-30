@@ -1,17 +1,17 @@
 <script lang="ts">
+  import { goto } from '$app/navigation';
+  import { page } from '$app/state';
   import { CalendarAddDialog } from '$lib/components/calendar';
   import * as Collapsible from '$lib/components/ui/collapsible';
   import * as ContextMenu from '$lib/components/ui/context-menu';
   import * as Sidebar from '$lib/components/ui/sidebar';
+  import { RootPageSearchParamKey } from '$lib/constants/query-param';
   import {
     rebuildCalendarData,
     removeCalendarData,
   } from '$lib/data/management';
   import i18n from '$lib/i18n';
-  import {
-    appCalendarState,
-    updateCalendarsVisibility,
-  } from '$lib/states/calendar';
+  import { appCalendarState } from '$lib/states/calendar';
   import { copyToClipBoard } from '$lib/utils/clipboard';
   import { toToastErr } from '$lib/utils/toast-i18n';
   import {
@@ -27,23 +27,23 @@
   let isSubmitting = $state(false);
   let addDialogOpen = $state(false);
 
-  let singleSelectedCalendar = $state<string>();
-  const selectedCalendarList = $derived.by(() => {
-    if (singleSelectedCalendar?.length) {
-      return [singleSelectedCalendar];
-    }
-    return [];
-  });
+  const visibleCalendarList = $derived(
+    page.url.searchParams.getAll(RootPageSearchParamKey.calendarId) ?? [],
+  );
   let isCalendarListOpen = $state(true);
 
-  $effect(() => {
-    if (selectedCalendarList) {
-      updateCalendarsVisibility(selectedCalendarList);
+  function toggleVisibleCalendar(id: string) {
+    const url = new URL(page.url);
+    if (visibleCalendarList.includes(id)) {
+      url.searchParams.delete(RootPageSearchParamKey.calendarId);
+    } else {
+      url.searchParams.set(RootPageSearchParamKey.calendarId, id);
     }
-  });
-
-  function updateHidden(id: string, isVisiblePrev?: boolean) {
-    singleSelectedCalendar = isVisiblePrev ? undefined : id;
+    goto(url, {
+      replaceState: false,
+      noScroll: true,
+      keepFocus: true,
+    });
   }
 
   function removeCalendar(id: string) {
@@ -98,19 +98,20 @@
           <Collapsible.Content>
             <Sidebar.MenuSub>
               {#each $appCalendarState as { id, name, ...restProps } (id)}
-                {@const isVisible = !!selectedCalendarList.find(
-                  (x) => x === id,
-                )}
                 <Sidebar.MenuSubItem>
                   <ContextMenu.Root>
                     <ContextMenu.Trigger>
                       <Sidebar.MenuSubItem>
                         <Sidebar.MenuSubButton
                           class="flex items-center justify-between"
-                          onclick={() => updateHidden(id, isVisible)}
+                          onclick={() => toggleVisibleCalendar(id)}
                         >
                           <span>{name}</span>
-                          {#if isVisible}<Eye />{:else}<EyeOff />{/if}
+                          {#if visibleCalendarList.some((x) => x === id)}
+                            <Eye />
+                          {:else}
+                            <EyeOff />
+                          {/if}
                         </Sidebar.MenuSubButton>
                       </Sidebar.MenuSubItem>
                     </ContextMenu.Trigger>

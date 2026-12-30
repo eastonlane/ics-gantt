@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { goto } from '$app/navigation';
   import {
     CalendarAddDialog,
     CalendarModifyDialog,
@@ -13,6 +14,7 @@
   import * as Popover from '$lib/components/ui/popover';
   import * as Table from '$lib/components/ui/table';
   import { appStateKey } from '$lib/const';
+  import { RootPageSearchParamKey } from '$lib/constants/query-param';
   import {
     rebuildCalendarData,
     removeCalendarData,
@@ -427,6 +429,16 @@
 
     <DropdownMenu.Content>
       <DropdownMenu.Group>
+        <DropdownMenu.Item
+          onclick={() =>
+            goto(`/?${RootPageSearchParamKey.calendarId}=${calendar.id}`, {
+              replaceState: false,
+              noScroll: true,
+              keepFocus: true,
+            })}
+        >
+          {$i18n.t('data.calendar.actions.view.label')}
+        </DropdownMenu.Item>
         <DropdownMenu.Item onclick={() => startModifyCalendar(calendar)}>
           {$i18n.t('data.calendar.actions.modify.label')}
         </DropdownMenu.Item>

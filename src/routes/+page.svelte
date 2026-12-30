@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { page } from '$app/state';
   import {
     EventFilterDescriber,
     EventFilterEditor,
@@ -13,13 +14,13 @@
   import Button from '$lib/components/ui/button/button.svelte';
   import * as Card from '$lib/components/ui/card';
   import { appStateKey } from '$lib/const';
+  import { RootPageSearchParamKey } from '$lib/constants/query-param';
   import { loadCalendarContent } from '$lib/data/management/calendar-content';
   import i18n from '$lib/i18n';
   import type { createAppState } from '$lib/state.svelte';
   import { appCalendarState } from '$lib/states/calendar';
   import { calendarContentState } from '$lib/states/calendar-content';
   import { sidebarContent } from '$lib/states/sidebar';
-  import type { AppIcsCalendar } from '$lib/types/calendar-data';
   import type { EventFilterPreset } from '$lib/types/filter-data';
   import type {
     EventFilter,
@@ -53,17 +54,17 @@
     };
   });
 
-  const appCalendar = $derived.by<AppIcsCalendar | null>(() => {
-    if (!$appCalendarState.length) {
-      return null;
+  const calendarId = $derived.by(() => {
+    const visibleCalendarIdList =
+      page.url.searchParams.getAll(RootPageSearchParamKey.calendarId) ?? [];
+    if (visibleCalendarIdList?.length) {
+      return visibleCalendarIdList[0];
     }
-    const item = $appCalendarState.find((x) => x.isVisible);
-    if (!item) {
-      return null;
-    }
-    return item;
   });
-  const calendarId = $derived(appCalendar?.id);
+  const appCalendar = $derived(
+    $appCalendarState.find(({ id }) => id === calendarId),
+  );
+
   $effect(() => {
     let canceled = false;
     if (appCalendar) {

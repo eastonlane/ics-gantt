@@ -325,6 +325,7 @@ const zhCN = {
       actions: {
         openMenu: '打开菜单',
         add: { label: '添加新日历' },
+        view: { label: '在甘特图中查看' },
         modify: { label: '更改' },
         delete: {
           label: '删除',

@@ -332,6 +332,7 @@ const en = {
       actions: {
         openMenu: 'Open Menu',
         add: { label: 'Add Calendar' },
+        view: { label: 'View in Gantt' },
         modify: { label: 'Modify' },
         delete: {
           label: 'Delete',

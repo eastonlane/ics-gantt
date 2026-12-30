@@ -32,16 +32,3 @@ export function initCalendarState() {
   });
   inited = true;
 }
-
-export async function updateCalendarsVisibility(
-  visiableCalendarIdList: string[],
-) {
-  appCalendarState.update((it) =>
-    it.map(
-      (calendar) =>
-        (visiableCalendarIdList.find((x) => x === calendar.id)
-          ? { ...calendar, isVisible: true }
-          : { ...calendar, isVisible: false }) as AppIcsCalendar,
-    ),
-  );
-}
