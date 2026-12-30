@@ -18,23 +18,38 @@ const upgraders: ((db: IDBPDatabase<unknown>) => void)[] = [
   },
 ];
 
+let initPromise: Promise<void> | null = null;
 export async function init() {
-  db = await openDB(DB_NAME, VERSION, {
-    upgrade: (database, oldVersion, newVersion) => {
-      upgraders
-        .filter((_, idx) =>
-          newVersion
-            ? idx >= oldVersion && idx < newVersion
-            : idx >= oldVersion,
-        )
-        .forEach((action) => action(database));
-    },
-  });
+  if (!initPromise) {
+    initPromise = (async () => {
+      try {
+        db = await openDB(DB_NAME, VERSION, {
+          upgrade: (database, oldVersion, newVersion) => {
+            upgraders
+              .filter((_, idx) =>
+                newVersion
+                  ? idx >= oldVersion && idx < newVersion
+                  : idx >= oldVersion,
+              )
+              .forEach((action) => action(database));
+          },
+        });
+      } catch {
+        initPromise = null;
+      }
+    })();
+  }
+  return initPromise;
+}
+
+async function ensureInit() {
+  return await (initPromise ?? init());
 }
 
 export async function readCalendarContent(
   calendar: AppUrlCalendar,
 ): Promise<CalendarContent | undefined> {
+  await ensureInit();
   return (await db.getFromIndex(
     COLLECTION_NAME,
     IDX_CALENDAR_ID,
@@ -45,10 +60,12 @@ export async function readCalendarContent(
 export async function upsertCalendarContent(
   calendarContent: CalendarContent,
 ): Promise<void> {
+  await ensureInit();
   await db.put(COLLECTION_NAME, calendarContent, calendarContent.id);
 }
 
 export async function removeByCalendarId(calendarId: string): Promise<void> {
+  await ensureInit();
   const content = (await db.getFromIndex(
     COLLECTION_NAME,
     IDX_CALENDAR_ID,
