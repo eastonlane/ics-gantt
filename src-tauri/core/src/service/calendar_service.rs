@@ -36,9 +36,10 @@ impl CalendarService {
 
     pub async fn add_calendar(
         &self,
-        mut calendar: CalendarType,
+        calendar: dto::AddCalendarDto,
         content: Option<Vec<u8>>,
     ) -> Result<(), ServiceError> {
+        let mut calendar: CalendarType = calendar.into();
         calendar.init().map_err(ServiceError::Clock)?;
         match calendar {
             CalendarType::File(ref mut f) => {
@@ -231,7 +232,7 @@ mod tests {
     use crate::hash;
 
     use super::*;
-    use crate::model::{FileCalendarStoreType, UrlCalendarStoreType};
+    use crate::model::dto;
     use httpmock::MockServer;
     use httpmock::prelude::Method;
     use icalendar::{CalendarDateTime, Component, DatePerhapsTime, Event, EventLike};
@@ -257,17 +258,11 @@ mod tests {
                 .header(header::CONTENT_TYPE.to_string(), "text/calendar")
                 .body(calendar_content.clone());
         });
-        let calendar = CalendarType::Url(UrlCalendarStoreType {
+        let calendar = dto::AddCalendarDto::Url {
             id: "test-id".into(),
             name: "test-name".into(),
-            path: "".into(),
             url: server.url(MOCK_URL),
-            etag: None,
-            hash: None,
-            created: 0,
-            updated: 0,
-            last_sync: 0,
-        });
+        };
 
         let result = svc
             .add_calendar(calendar, Some(calendar_content.clone()))
@@ -289,13 +284,10 @@ mod tests {
         let store = CalendarStore::new(data_dir);
         let svc = CalendarService::new(data_dir);
         let (calendar_content, _) = generate_ics_calendar();
-        let calendar = CalendarType::File(FileCalendarStoreType {
+        let calendar = dto::AddCalendarDto::File {
             id: "test-id".into(),
             name: "test-name".into(),
-            path: "".into(),
-            created: 0,
-            updated: 0,
-        });
+        };
 
         let result = svc
             .add_calendar(calendar, Some(calendar_content.clone()))
@@ -313,13 +305,10 @@ mod tests {
         let temp_dir = tempfile::tempdir().unwrap();
         let data_dir = temp_dir.path();
         let svc = CalendarService::new(data_dir);
-        let calendar = CalendarType::File(FileCalendarStoreType {
+        let calendar = dto::AddCalendarDto::File {
             id: "test-id".into(),
             name: "test-name".into(),
-            path: "".into(),
-            created: 0,
-            updated: 0,
-        });
+        };
 
         let result = svc.add_calendar(calendar, None).await;
 
@@ -333,13 +322,10 @@ mod tests {
         let temp_dir = tempfile::tempdir().unwrap();
         let data_dir = temp_dir.path();
         let svc = CalendarService::new(data_dir);
-        let calendar = CalendarType::File(FileCalendarStoreType {
+        let calendar = dto::AddCalendarDto::File {
             id: "test-id".into(),
             name: "test-name".into(),
-            path: "".into(),
-            created: 0,
-            updated: 0,
-        });
+        };
 
         let result = svc
             .add_calendar(calendar, Some("invalid-ics-content".into()))

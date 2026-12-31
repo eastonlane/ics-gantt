@@ -57,7 +57,7 @@ fn list_calendars(app: tauri::AppHandle) -> IpcResponse<Vec<model::CalendarType>
 #[tauri::command]
 async fn add_calendar(
     app: tauri::AppHandle,
-    calendar: model::CalendarType,
+    calendar: model::dto::AddCalendarDto,
     content: Option<Vec<u8>>,
 ) -> IpcResponse<()> {
     wrap_response_async(async || {
