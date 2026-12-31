@@ -1,11 +1,14 @@
+use std::ops::Deref;
+
 use ics_gantt_core::{error::IpcError, model::dto::IpcResponse};
 use serde::Serialize;
 use tauri::Manager;
+use tokio::sync::mpsc;
 
 const DATA_DIR_NAME: &str = "data";
 
 pub use ics_gantt_core::{error, model, service};
-use tauri_plugin_log::log::error;
+use tauri_plugin_log::log::{error, info};
 
 fn event_filter_preset_service(
     app: &tauri::AppHandle,
@@ -30,6 +33,7 @@ fn calendar_service(app: &tauri::AppHandle) -> Result<service::CalendarService, 
         })?;
     Ok(service::CalendarService::from_app_data_root(
         &app_data_root.join(DATA_DIR_NAME),
+        app.state::<mpsc::Sender<String>>().deref().clone(),
     ))
 }
 
@@ -70,10 +74,10 @@ async fn add_calendar(
 }
 
 #[tauri::command]
-async fn sync_calendar(app: tauri::AppHandle, id: String) -> IpcResponse<Vec<model::CalendarType>> {
+async fn sync_calendar(app: tauri::AppHandle, id: String) -> IpcResponse<String> {
     wrap_response_async(async || {
         calendar_service(&app)?
-            .request_sync_calendar(&id)
+            .request_sync_calendar(id)
             .await
             .map_err(IpcError::from)
     })
@@ -237,10 +241,36 @@ fn init_logging() -> tauri::plugin::TauriPlugin<tauri::Wry> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let (sender, mut receiver) = mpsc::channel::<String>(64);
     tauri::Builder::default()
+        .manage(sender)
         .plugin(init_logging())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_uuid::init())
+        .setup(|app| {
+            let handle = app.handle();
+            match calendar_service(&handle) {
+                Err(err) => {
+                    let err = err.to_string();
+                    error!("fail setup app, {err}")
+                }
+                Ok(mut calendar_service) => {
+                    tauri::async_runtime::spawn(async move {
+                        loop {
+                            info!("ready to consume");
+                            if let Err(err) =
+                                calendar_service.consume_sync_task(&mut receiver).await
+                            {
+                                let err = err.to_string();
+                                error!("{err}")
+                            }
+                            info!("loop finish")
+                        }
+                    });
+                }
+            };
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             reset_calendar_data,
             list_calendars,

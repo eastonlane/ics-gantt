@@ -1,6 +1,6 @@
-use std::{fmt::Display, time::SystemTimeError};
-
 use serde::Serialize;
+use std::{fmt::Display, time::SystemTimeError};
+use tokio::sync::mpsc::error::SendError;
 
 use crate::{
     api::{self, ApiError},
@@ -9,6 +9,7 @@ use crate::{
 
 #[derive(Debug)]
 pub enum ServiceError {
+    Channel(SendError<String>),
     Store(StoreError),
     API(reqwest::Error),
     Json(serde_json::Error),
@@ -38,6 +39,7 @@ impl Display for BusinessErrorCode {
 impl std::fmt::Display for ServiceError {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
+            Self::Channel(err) => write!(formatter, "sender error: {err}"),
             Self::Store(err) => write!(formatter, "calendar store error: {err}"),
             Self::Clock(err) => write!(formatter, "System time error {err}"),
             Self::API(err) => write!(formatter, "API error {err}"),

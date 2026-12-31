@@ -32,6 +32,9 @@ impl From<ServiceError> for IpcError {
                     msg: err.to_string(),
                 },
             },
+            ServiceError::Channel(err) => Self::Unexpected {
+                msg: err.to_string(),
+            },
             ServiceError::Json(err) => Self::Unexpected {
                 msg: err.to_string(),
             },

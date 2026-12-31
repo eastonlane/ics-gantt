@@ -1,30 +1,45 @@
+use std::collections::hash_set::Entry::Occupied;
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 use std::time::SystemTime;
 
+use dashmap::DashMap;
 use icalendar::Calendar;
+use log::{info, warn};
+use tokio::sync::mpsc::{Receiver, Sender};
 
 use crate::api;
 use crate::model::{
-    CacheStatus, CalendarContent, CalendarContentTrackingInfo, CalendarType, IcsEvent, dto,
+    CacheStatus, CalendarContent, CalendarContentTrackingInfo, CalendarSyncTask, CalendarType,
+    IcsEvent, dto,
 };
 use crate::service::ServiceError;
 use crate::service::error::BusinessErrorCode;
 use crate::store::CalendarStore;
 
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub struct CalendarService {
     store: CalendarStore,
+    sync_task_map: &'static DashMap<String, CalendarSyncTask>,
+    sync_task_sender: Sender<String>,
 }
 
 impl CalendarService {
-    fn new(data_directory: impl Into<PathBuf>) -> Self {
+    fn get_sync_task_map() -> &'static DashMap<String, CalendarSyncTask> {
+        static MAP: OnceLock<DashMap<String, CalendarSyncTask>> = OnceLock::new();
+        MAP.get_or_init(DashMap::new)
+    }
+
+    fn new(data_directory: impl Into<PathBuf>, sender: Sender<String>) -> Self {
         Self {
             store: CalendarStore::new(data_directory),
+            sync_task_map: Self::get_sync_task_map(),
+            sync_task_sender: sender,
         }
     }
 
-    pub fn from_app_data_root(app_data_dir: &Path) -> Self {
-        Self::new(app_data_dir)
+    pub fn from_app_data_root(app_data_dir: &Path, sender: Sender<String>) -> Self {
+        Self::new(app_data_dir, sender)
     }
 
     pub fn reset(&self) -> Result<(), ServiceError> {
@@ -82,12 +97,8 @@ impl CalendarService {
         self.store.save(&calendar).map_err(ServiceError::Store)
     }
 
-    pub async fn request_sync_calendar(
-        &self,
-        calendar_id: &str,
-    ) -> Result<Vec<CalendarType>, ServiceError> {
-        self.sync_calendar(calendar_id).await?;
-        self.store.read().map_err(ServiceError::Store)
+    pub async fn request_sync_calendar(&self, calendar_id: String) -> Result<String, ServiceError> {
+        self.produce_sync_task(calendar_id).await
     }
 
     pub fn update_calendar(
@@ -138,6 +149,38 @@ impl CalendarService {
         self.store
             .remove_ics(file_name)
             .map_err(ServiceError::Store)
+    }
+
+    pub async fn produce_sync_task(&self, calendar_id: String) -> Result<String, ServiceError> {
+        let calendar_id = &calendar_id;
+        let task = CalendarSyncTask::new(calendar_id).map_err(ServiceError::Clock)?;
+        let task_id = task.id.clone();
+        info!("task [id={task_id}] is created to sync calendar [id={calendar_id}]");
+        self.sync_task_map.insert(task.id.clone(), task);
+        self.sync_task_sender
+            .send(task_id.clone())
+            .await
+            .map_err(ServiceError::Channel)?;
+        Ok(task_id)
+    }
+
+    pub async fn consume_sync_task(
+        &mut self,
+        receiver: &mut Receiver<String>,
+    ) -> Result<(), ServiceError> {
+        if let Some(task_id) = receiver.recv().await {
+            let Some(task) = self.sync_task_map.get(&task_id).map(|r| r.clone()) else {
+                warn!("task [id={task_id}] consumed but no task model is found");
+                return Ok(());
+            };
+            let calendar_id = &task.calendar_id;
+            info!("task [id={task_id}] is consumed to sync calendar [id={calendar_id}]");
+            self.sync_calendar(calendar_id).await?;
+            self.sync_task_map.remove(&task_id);
+            info!("task [id={task_id}] is consumed and calendar [id={calendar_id}] is sync");
+        }
+        info!("finished and exist");
+        Ok(())
     }
 
     async fn sync_calendar(&self, calendar_id: &str) -> Result<(), ServiceError> {
@@ -244,6 +287,7 @@ mod tests {
 
     use chrono::{DateTime, Duration, NaiveDate, Utc};
     use rand::Rng;
+    use tokio::sync::mpsc::{Sender, channel};
 
     use crate::hash;
 
@@ -254,13 +298,18 @@ mod tests {
     use icalendar::{CalendarDateTime, Component, DatePerhapsTime, Event, EventLike};
     use reqwest::header;
 
+    fn new_empty_sender() -> Sender<String> {
+        let (tx, _) = channel(1);
+        tx
+    }
+
     #[tokio::test]
     async fn test_add_url_calendar_success() {
         const MOCK_URL: &str = "/mock_file.ics";
         let temp_dir = tempfile::tempdir().unwrap();
         let data_dir = temp_dir.path();
         let store = CalendarStore::new(data_dir);
-        let svc = CalendarService::new(data_dir);
+        let svc = CalendarService::new(data_dir, new_empty_sender());
         let (calendar_content, _) = generate_ics_calendar();
         let server = MockServer::start();
         let mock_preflight = server.mock(|when, then| {
@@ -298,7 +347,7 @@ mod tests {
         let temp_dir = tempfile::tempdir().unwrap();
         let data_dir = temp_dir.path();
         let store = CalendarStore::new(data_dir);
-        let svc = CalendarService::new(data_dir);
+        let svc = CalendarService::new(data_dir, new_empty_sender());
         let (calendar_content, _) = generate_ics_calendar();
         let calendar = dto::AddCalendarDto::File {
             id: "test-id".into(),
@@ -320,7 +369,7 @@ mod tests {
     async fn test_add_file_calendar_without_content_error() {
         let temp_dir = tempfile::tempdir().unwrap();
         let data_dir = temp_dir.path();
-        let svc = CalendarService::new(data_dir);
+        let svc = CalendarService::new(data_dir, new_empty_sender());
         let calendar = dto::AddCalendarDto::File {
             id: "test-id".into(),
             name: "test-name".into(),
@@ -337,7 +386,7 @@ mod tests {
     async fn test_add_file_calendar_with_invalid_ics_content_error() {
         let temp_dir = tempfile::tempdir().unwrap();
         let data_dir = temp_dir.path();
-        let svc = CalendarService::new(data_dir);
+        let svc = CalendarService::new(data_dir, new_empty_sender());
         let calendar = dto::AddCalendarDto::File {
             id: "test-id".into(),
             name: "test-name".into(),

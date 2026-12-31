@@ -23,3 +23,8 @@ export async function readCalendarContent({
   );
   return fromIpcResponse(resp);
 }
+
+export async function requestSyncCalendar(id: string): Promise<Result<string>> {
+  const resp = await invoke<IpcResponse<string>>('sync_calendar', { id });
+  return fromIpcResponse(resp);
+}
