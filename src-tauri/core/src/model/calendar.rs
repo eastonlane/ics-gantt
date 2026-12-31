@@ -33,6 +33,7 @@ pub struct UrlCalendarStoreType {
     pub created: i64,
     pub updated: i64,
     pub last_sync: i64,
+    pub last_modified: i64,
 }
 
 impl CalendarType {
@@ -244,6 +245,7 @@ mod tests {
             created: now,
             updated: now,
             last_sync: now,
+            last_modified: now,
         });
 
         calendar.ensure_id();
@@ -281,6 +283,7 @@ mod tests {
             created: now,
             updated: now,
             last_sync: now,
+            last_modified: now,
         });
 
         calendar.ensure_id();

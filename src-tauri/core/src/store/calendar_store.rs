@@ -79,30 +79,6 @@ impl CalendarStore {
         Ok(calendars)
     }
 
-    pub fn sync(
-        &self,
-        id: &str,
-        path: String,
-        etag: Option<String>,
-        hash: Option<String>,
-    ) -> Result<(), StoreError> {
-        let mut calendar_list = self.read()?;
-        let calendar = calendar_list.iter_mut().find_map(|c| match c {
-            CalendarType::Url(u) if u.id.eq(id) => Some(u),
-            _ => None,
-        });
-        if let Some(u) = calendar {
-            let now = Self::get_current_timestamp()?;
-            u.path = path;
-            u.etag = etag;
-            u.hash = hash;
-            u.updated = now;
-            u.last_sync = now;
-        };
-        self.write(&calendar_list)?;
-        Ok(())
-    }
-
     pub fn remove_calendar(&self, id: &str) -> Result<(), StoreError> {
         let calendars: Vec<_> = self
             .read()?
@@ -182,6 +158,7 @@ mod tests {
             created,
             updated: created,
             last_sync: created,
+            last_modified: created,
         })
     }
 

@@ -1,4 +1,5 @@
 use std::path::{Path, PathBuf};
+use std::time::SystemTime;
 
 use icalendar::Calendar;
 
@@ -67,8 +68,11 @@ impl CalendarService {
             CalendarType::Url(ref mut u) => {
                 let tracking_info =
                     Self::get_calendar_with_tracking_info(&u.url, None, None).await?;
+                let now = Self::current_timestamp()?;
                 u.etag = tracking_info.etag;
                 u.hash = tracking_info.hash;
+                u.last_sync = now;
+                u.last_modified = now;
                 u.path = self
                     .store
                     .save_ics(&u.id, tracking_info.body.as_bytes())
@@ -144,7 +148,7 @@ impl CalendarService {
                 msg: None,
             });
         };
-        let CalendarType::Url(calendar) = calendar else {
+        let CalendarType::Url(mut calendar) = calendar.clone() else {
             return Err(ServiceError::BusinessError {
                 code: BusinessErrorCode::NotFound,
                 msg: None,
@@ -158,16 +162,21 @@ impl CalendarService {
         )
         .await?;
 
-        if matches!(tracking_info.cache_status, CacheStatus::NotModify) {
-            return Ok(());
+        let sync_time = Self::current_timestamp()?;
+        calendar.last_sync = sync_time;
+        if matches!(tracking_info.cache_status, CacheStatus::Updated) {
+            calendar.last_modified = sync_time;
+            calendar.etag = tracking_info.etag;
+            calendar.hash = tracking_info.hash;
+            calendar.path = self
+                .store
+                .save_ics(&calendar.id, tracking_info.body.as_bytes())
+                .map_err(ServiceError::Store)?;
         }
 
-        let path = self
-            .store
-            .save_ics(&calendar.id, tracking_info.body.as_bytes())
-            .map_err(ServiceError::Store)?;
+        let calendar = CalendarType::Url(calendar);
         self.store
-            .sync(calendar_id, path, tracking_info.etag, tracking_info.hash)
+            .update(calendar_id, &calendar)
             .map_err(ServiceError::Store)?;
 
         Ok(())
@@ -219,6 +228,13 @@ impl CalendarService {
         }
 
         Ok(content_tracking_info)
+    }
+
+    fn current_timestamp() -> Result<i64, ServiceError> {
+        Ok(SystemTime::now()
+            .duration_since(SystemTime::UNIX_EPOCH)
+            .map_err(ServiceError::Clock)?
+            .as_millis() as i64)
     }
 }
 

@@ -25,6 +25,7 @@ export interface StoredUrlCalendar extends BaseUrlCalendar {
   created: number;
   updated: number;
   lastSync: number;
+  lastModified: number;
 }
 
 export type BaseCalendar = BaseFileCalendar | BaseUrlCalendar;
