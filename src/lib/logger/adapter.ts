@@ -66,3 +66,5 @@ function createLogger(adapter: LoggerAdapter, scope?: string): Logger {
 
 export const defaultLogger: Logger = createLogger(dispatching);
 export const calendarLogger: Logger = defaultLogger.child('calendar');
+export const calendarContentLogger: Logger =
+  defaultLogger.child('calendar-content');

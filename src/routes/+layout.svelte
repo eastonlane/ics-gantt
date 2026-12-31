@@ -29,6 +29,7 @@
   import SunIcon from '@lucide/svelte/icons/sun';
   import { ModeWatcher, resetMode, setMode } from 'mode-watcher';
   import { onMount, setContext } from 'svelte';
+  import { toast } from 'svelte-sonner';
   import './layout.css';
 
   let { children } = $props();
@@ -38,7 +39,8 @@
     await CalendarContentStore.web.init();
     await Promise.all([rebuildCalendarData(), rebuildFilterPresetData()]).catch(
       (error) => {
-        console.error($i18n.t('loadCalendarsError'), error);
+        toast.error($i18n.t('loadCalendarsError'));
+        AppLogger.defaultLogger.error('fail loading data', error);
       },
     );
   });
