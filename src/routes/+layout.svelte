@@ -13,6 +13,7 @@
     rebuildFilterPresetData,
   } from '$lib/data/management';
   import i18n, { i18next } from '$lib/i18n';
+  import { AppLogger } from '$lib/logger';
   import { createAppState } from '$lib/state.svelte';
   import { sidebarContent } from '$lib/states/sidebar';
   import { CalendarContentStore } from '$lib/stores';
@@ -33,6 +34,7 @@
   let { children } = $props();
 
   onMount(async () => {
+    await AppLogger.initLogger();
     await CalendarContentStore.web.init();
     await Promise.all([rebuildCalendarData(), rebuildFilterPresetData()]).catch(
       (error) => {
