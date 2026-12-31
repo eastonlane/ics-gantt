@@ -257,6 +257,9 @@ const zhCN = {
   error: {
     unexpected: '未知异常。',
     invalidParamter: '必填参数不完整或是未知异常。',
+    http: '网络异常。',
+    http_4xx: '这个链接无法打开，请检查地址后重试。',
+    http_5xx: '这个链接暂时无法访问，请稍后重试，或检查地址是否正确。',
   },
 
   comp: {

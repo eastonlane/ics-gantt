@@ -5,14 +5,17 @@
   import * as Field from '$lib/components/ui/field';
   import { Input } from '$lib/components/ui/input';
   import * as Tabs from '$lib/components/ui/tabs/';
+  import { ErrorKey } from '$lib/constants/ipc-response';
   import { rebuildCalendarData } from '$lib/data/management';
   import { getCurrentEnv } from '$lib/env';
   import i18n from '$lib/i18n';
+  import { AppLogger } from '$lib/logger';
   import { storedCalendarState } from '$lib/states/calendar';
   import { CalendarStore } from '$lib/stores';
   import { throwErrCodeIfAny } from '$lib/utils/result';
   import { toastPromiseAsync } from '$lib/utils/toast';
   import { toToastErr } from '$lib/utils/toast-i18n';
+  import { handleErrorWithToast } from '$lib/utils/toast-result';
   import { toast } from 'svelte-sonner';
 
   let { open = $bindable(false) } = $props();
@@ -78,21 +81,33 @@
     try {
       await toastPromiseAsync(
         async () => {
-          const contentType = await getContentType(url);
+          const result = await getContentType(url);
+          throwErrCodeIfAny(result, AppLogger.calendarLogger);
+          const contentType = result.data;
           if (
             !contentType ||
             contentType.toLowerCase()?.indexOf('text/calendar') < 0 ||
             contentType.toLowerCase()?.indexOf('text/plain') < 0
           ) {
-            throw new Error();
+            throwErrCodeIfAny(
+              {
+                ok: false,
+                err: { code: ErrorKey.InvalidICS },
+              },
+              AppLogger.calendarLogger,
+            );
           }
         },
         {
           loading: $i18n.t('calendar.add.checkUrl.loading'),
         },
       );
-    } catch {
-      toast.error($i18n.t('calendar.add.error.invalidContentType'));
+    } catch (err) {
+      handleErrorWithToast(
+        'fail getting content-type',
+        err,
+        AppLogger.calendarLogger,
+      );
       return;
     } finally {
       isSubmitting = false;
