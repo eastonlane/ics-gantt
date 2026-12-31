@@ -86,8 +86,7 @@
           const contentType = result.data;
           if (
             !contentType ||
-            contentType.toLowerCase()?.indexOf('text/calendar') < 0 ||
-            contentType.toLowerCase()?.indexOf('text/plain') < 0
+            !['text/calendar', 'text/plain'].includes(contentType.toLowerCase())
           ) {
             throwErrCodeIfAny(
               {
