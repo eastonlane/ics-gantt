@@ -32,15 +32,12 @@
 
   let { children } = $props();
 
-  onMount(() => {
-    CalendarContentStore.web.init().then(
-      async () =>
-        await Promise.all([
-          rebuildCalendarData(),
-          rebuildFilterPresetData(),
-        ]).catch((error) => {
-          console.error($i18n.t('loadCalendarsError'), error);
-        }),
+  onMount(async () => {
+    await CalendarContentStore.web.init();
+    await Promise.all([rebuildCalendarData(), rebuildFilterPresetData()]).catch(
+      (error) => {
+        console.error($i18n.t('loadCalendarsError'), error);
+      },
     );
   });
 
