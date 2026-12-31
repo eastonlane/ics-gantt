@@ -13,6 +13,7 @@
     rebuildFilterPresetData,
   } from '$lib/data/management';
   import i18n, { i18next } from '$lib/i18n';
+  import { AppLogger } from '$lib/logger';
   import { createAppState } from '$lib/state.svelte';
   import { sidebarContent } from '$lib/states/sidebar';
   import { CalendarContentStore } from '$lib/stores';
@@ -28,19 +29,19 @@
   import SunIcon from '@lucide/svelte/icons/sun';
   import { ModeWatcher, resetMode, setMode } from 'mode-watcher';
   import { onMount, setContext } from 'svelte';
+  import { toast } from 'svelte-sonner';
   import './layout.css';
 
   let { children } = $props();
 
-  onMount(() => {
-    CalendarContentStore.web.init().then(
-      async () =>
-        await Promise.all([
-          rebuildCalendarData(),
-          rebuildFilterPresetData(),
-        ]).catch((error) => {
-          console.error($i18n.t('loadCalendarsError'), error);
-        }),
+  onMount(async () => {
+    await AppLogger.initLogger();
+    await CalendarContentStore.web.init();
+    await Promise.all([rebuildCalendarData(), rebuildFilterPresetData()]).catch(
+      (error) => {
+        toast.error($i18n.t('loadCalendarsError'));
+        AppLogger.defaultLogger.error('fail loading data', error);
+      },
     );
   });
 

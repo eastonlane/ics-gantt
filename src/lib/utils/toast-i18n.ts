@@ -24,6 +24,12 @@ export function translateErrorKey(err: string): string {
       return get(i18n).t('calendar.add.error.invalidURL');
     case ErrorKey.InvalidICS:
       return get(i18n).t('calendar.add.error.invalidICS');
+    case ErrorKey.Http:
+      return get(i18n).t('error.http');
+    case ErrorKey.Http_4xx:
+      return get(i18n).t('error.http_4xx');
+    case ErrorKey.Http_5xx:
+      return get(i18n).t('error.http_5xx');
   }
   return err;
 }

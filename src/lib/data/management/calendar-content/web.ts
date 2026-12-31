@@ -1,3 +1,4 @@
+import { AppLogger } from '$lib/logger';
 import { upsertCalendarContent } from '$lib/states/calendar-content';
 import { CalendarContentStore, CalendarStore } from '$lib/stores';
 import type { CalendarContent } from '$lib/types/calendar-content';
@@ -114,7 +115,10 @@ async function syncCalendarContent(
   CalendarStore.renewSyncTime(calendar.id)
     .then(throwErrCodeIfAny)
     .catch((err) => {
-      console.error(err);
+      AppLogger.calendarContentLogger.error(
+        'fail syncing calendar content',
+        err,
+      );
     });
   return res;
 }

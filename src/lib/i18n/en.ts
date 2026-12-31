@@ -262,6 +262,10 @@ const en = {
   error: {
     unexpected: 'Unexpected error.',
     invalidParamter: 'Required paramter not filled or unexpected error.',
+    http: 'Network error.',
+    http_4xx: "This link doesn't work. Please check the URL and try again.",
+    http_5xx:
+      "This link isn't working right now. Please try again later, or check the URL.",
   },
 
   comp: {
